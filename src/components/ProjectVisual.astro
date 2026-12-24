@@ -16,6 +16,8 @@ const banner = bannerImages[slug];
 
 const label = {
   'agentic-mcp': 'MCP / REPOSITÓRIO',
+  'windows-winrm-mcp': 'WINRM / WINDOWS',
+  'ubuntu-ssh-mcp': 'SSH / LINUX',
   'atlas-pe': 'ATLAS.PE / HISTÓRICO',
   'radar-energetico': 'RADAR / INDICADORES',
 }[slug] ?? 'PROJETO / SISTEMA';
@@ -37,6 +39,22 @@ const label = {
           <div class="visual-code-line active"><span>02</span> git.diff --check</div>
           <div class="visual-code-line"><span>03</span> ast.search(symbol)</div>
           <div class="visual-node-row"><i></i><i></i><i></i><b>agent</b><i></i><i></i></div>
+        </div>
+      )}
+
+      {slug === 'windows-winrm-mcp' && (
+        <div class="visual-mcp">
+          <div class="visual-code-line"><span>01</span> winrm.tls_verify()</div>
+          <div class="visual-code-line active"><span>02</span> service.allowlist()</div>
+          <div class="visual-code-line"><span>03</span> audit.sha256()</div>
+        </div>
+      )}
+
+      {slug === 'ubuntu-ssh-mcp' && (
+        <div class="visual-mcp">
+          <div class="visual-code-line"><span>01</span> ssh.host_pin()</div>
+          <div class="visual-code-line active"><span>02</span> systemd.status()</div>
+          <div class="visual-code-line"><span>03</span> sudo.restricted()</div>
         </div>
       )}
 

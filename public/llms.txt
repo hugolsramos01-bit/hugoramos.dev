@@ -25,6 +25,8 @@ Especialidades: Python, PostgreSQL, SQL, FastAPI, TypeScript, Next.js, React, No
 - [Power BI ECharts Toolkit](https://hugoramos.dev/projetos/powerbi-echarts-toolkit): biblioteca de custom visuals ECharts (.pbiviz) para Power BI Report Server com aplicação declarativa em .pbix, validação SHA-256 e contrato para autoria assistida por IA.
 - [DataFrota](https://hugoramos.dev/projetos/datafrota): solução de dados e software para acompanhamento de informações de frota.
 - [Agentic MCP](https://hugoramos.dev/projetos/agentic-mcp): servidor MCP open source para agentes de desenvolvimento trabalharem com repositórios locais, contexto, Git e revisão.
+- [Windows WinRM MCP](https://hugoramos.dev/projetos/windows-winrm-mcp): servidor MCP open source para administração segura de servidores Windows via WinRM com validação TLS, allowlists e auditoria.
+- [Ubuntu SSH MCP](https://hugoramos.dev/projetos/ubuntu-ssh-mcp): servidor MCP open source para administração segura de servidores Linux/Ubuntu via SSH com pinning de host key, chave privada e sudo restrito.
 - [Radar Energético](https://hugoramos.dev/projetos/radar-energetico): projeto em desenvolvimento para análise de indicadores e consumo de energia.
 
 ## Artigos
