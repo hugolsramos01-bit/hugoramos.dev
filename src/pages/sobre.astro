@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const description = 'Sobre Hugo Ramos: profissional de Engenharia de Dados e Software em Recife, com experiência em Python, PostgreSQL, FastAPI, React, APIs, automação e Business Intelligence.';
+const description = 'Sobre Hugo Ramos: profissional de Engenharia de Dados e Software em Recife, criador da WebCod, com experiência em Python, PostgreSQL, FastAPI, Next.js, TypeScript, Docker, Power BI e MCP.';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -19,6 +19,7 @@ const jsonLd = {
     sameAs: [
       'https://www.linkedin.com/in/hugo-sramos/',
       'https://github.com/hugolsramos01-bit',
+      'https://www.webcod.com.br',
     ],
   },
 };
@@ -30,34 +31,42 @@ const jsonLd = {
       <p class="eyebrow">Sobre</p>
       <h1>Engenharia de dados e software, no mesmo problema.</h1>
       <p>
-        Sou Hugo Ramos, profissional de tecnologia em Recife. Trabalho entre dados, backend e produto,
-        principalmente com Python, PostgreSQL, FastAPI, React e automação.
+        Sou Hugo Ramos, profissional de tecnologia em Recife. Trabalho entre dados, backend, produto SaaS e AI Tooling,
+        com foco em Python, PostgreSQL, FastAPI, TypeScript, Next.js, Docker e Model Context Protocol.
       </p>
     </div>
   </header>
 
   <section class="content narrow">
     <p>
-      Minha atuação começou mais próxima de análise de dados e Business Intelligence, mas evoluiu rapidamente
-      para uma responsabilidade mais ampla: construir a infraestrutura, as APIs e as aplicações que fazem os dados chegarem ao uso real.
+      Minha atuação começou próxima de análise de dados e Business Intelligence, mas evoluiu rapidamente
+      para uma responsabilidade mais ampla: construir a infraestrutura, as APIs, os toolkits de visualização e as aplicações que colocam dados em uso real.
     </p>
     <p>
-      Hoje atuo na Administração Pública de Pernambuco com soluções para patrimônio, frota, energia e processos corporativos.
-      Isso inclui pipelines de ingestão e histórico, modelagem em PostgreSQL, APIs, aplicações web, automações, observabilidade e produtos analíticos.
+      Atuo na Administração Pública de Pernambuco com soluções para patrimônio, frota, energia e processos corporativos —
+      incluindo pipelines de ingestão e histórico, modelagem em PostgreSQL, APIs, aplicações web e uma biblioteca de custom visuals ECharts para Power BI Report Server.
+      Em paralelo, sou criador da <a href="https://www.webcod.com.br" rel="external">WebCod</a>, plataforma SaaS multi-tenant para restaurantes com servidor MCP oficial.
     </p>
 
     <h2>O que caracteriza meu trabalho</h2>
     <p>
-      Gosto especialmente de problemas em que não existe uma fronteira clara entre “dados” e “software”.
-      Um pipeline só gera valor quando a informação chega com qualidade a uma decisão, uma API, uma interface ou um processo operacional.
+      Gosto especialmente de problemas em que não existe uma fronteira rígida entre “dados”, “software” e “IA”.
+      Um pipeline só gera valor quando a informação chega com qualidade a uma decisão, uma API, uma interface ou um agente com contratos claros.
     </p>
     <p>
-      Por isso, minha atuação costuma atravessar a cadeia inteira: entender a fonte, estruturar a ingestão, modelar os dados,
-      construir serviços de acesso, desenvolver a experiência de consulta e acompanhar a operação da solução.
+      Por isso, costumo atravessar a cadeia inteira: entender a fonte, estruturar a ingestão, modelar os dados,
+      construir serviços de acesso, desenvolver a experiência de consulta e garantir operação previsível.
     </p>
 
     <h2>Experiência</h2>
     <div class="timeline">
+      <article>
+        <h3>Criador &amp; Arquiteto — WebCod</h3>
+        <p><strong>Produto próprio · 2026 — atual</strong></p>
+        <p>
+          SaaS B2B multi-tenant para restaurantes com cardápio digital, pedidos via WhatsApp sem comissão, reservas, cobrança Asaas e servidor MCP oficial (46 tools, OAuth 2.1, MCP Apps e verificação visual via Playwright em sandbox).
+        </p>
+      </article>
       <article>
         <h3>Chefe do Núcleo de Informações de Patrimônio e Serviços Corporativos</h3>
         <p><strong>Secretaria de Administração de Pernambuco · 2026 — atual</strong></p>
@@ -94,18 +103,22 @@ const jsonLd = {
     </div>
 
     <h2>Áreas e tecnologias</h2>
-    <div class="stack-grid">
+    <div class="stack-grid stack-grid-4">
       <div class="stack-block">
         <h3>Data Engineering</h3>
-        <p>Python, SQL, PostgreSQL, ETL/ELT, integração de APIs, snapshots, auditoria, Data Warehouse e modelagem.</p>
+        <p>Python, SQL, PostgreSQL, ETL/ELT, integração de APIs, snapshots, auditoria e modelagem dimensional.</p>
       </div>
       <div class="stack-block">
-        <h3>Software Engineering</h3>
-        <p>FastAPI, React, Node.js, TypeScript, APIs REST, testes, autenticação, Git e CI/CD.</p>
+        <h3>Software &amp; SaaS</h3>
+        <p>FastAPI, Next.js, React, Node.js, TypeScript, multi-tenancy, Docker, testes e CI/CD.</p>
       </div>
       <div class="stack-block">
-        <h3>Analytics & operação</h3>
-        <p>Power BI, indicadores, observabilidade, documentação técnica, automação e sistemas de apoio à decisão.</p>
+        <h3>AI Tooling &amp; MCP</h3>
+        <p>Model Context Protocol, OAuth 2.1, MCP Apps interativos e verificação visual com Playwright.</p>
+      </div>
+      <div class="stack-block">
+        <h3>Analytics &amp; BI</h3>
+        <p>Power BI, custom visuals ECharts, automação de .pbix, indicadores e observabilidade.</p>
       </div>
     </div>
   </section>

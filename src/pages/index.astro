@@ -8,9 +8,9 @@ const projects = (await getCollection('projects', ({ data }) => data.public && d
 
 const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
-  .slice(0, 2);
+  .slice(0, 3);
 
-const description = 'Hugo Ramos é profissional de Engenharia de Dados e Engenharia de Software em Recife, com atuação em Python, PostgreSQL, FastAPI, APIs, automação e sistemas orientados a dados.';
+const description = 'Hugo Ramos é engenheiro de dados e software em Recife, construindo pipelines, APIs, plataformas SaaS multi-tenant, ferramentas de BI e sistemas operáveis por IA.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -26,7 +26,7 @@ const jsonLd = {
     alternateName: 'Hugo Leonardo dos Santos Ramos',
     url: 'https://hugoramos.dev/',
     jobTitle: 'Data & Software Engineer',
-    description: 'Profissional de Engenharia de Dados e Engenharia de Software com atuação em sistemas orientados a dados, APIs, automação e analytics.',
+    description: 'Profissional de Engenharia de Dados e Engenharia de Software com atuação em plataformas SaaS multi-tenant, pipelines, APIs, BI e ferramentas MCP.',
     homeLocation: {
       '@type': 'Place',
       name: 'Recife, Pernambuco, Brasil',
@@ -34,6 +34,7 @@ const jsonLd = {
     sameAs: [
       'https://www.linkedin.com/in/hugo-sramos/',
       'https://github.com/hugolsramos01-bit',
+      'https://www.webcod.com.br',
     ],
     knowsAbout: [
       'Data Engineering',
@@ -41,10 +42,18 @@ const jsonLd = {
       'Python',
       'PostgreSQL',
       'FastAPI',
+      'TypeScript',
+      'Next.js',
+      'React',
+      'Docker',
+      'Power BI',
+      'ECharts',
       'REST APIs',
       'ETL',
-      'Automation',
+      'OAuth 2.1',
+      'Playwright',
       'Model Context Protocol',
+      'MCP Apps',
     ],
   },
 };
@@ -58,28 +67,42 @@ const jsonLd = {
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">Recife, Pernambuco · Data & Software Engineering</p>
+        <p class="eyebrow">Recife, Pernambuco · Data &amp; Software Engineering</p>
         <h1>Hugo Ramos<span>dados que viram sistemas.</span></h1>
         <p class="hero-copy">
-          Atuo na interseção entre Engenharia de Dados e Engenharia de Software, construindo pipelines,
-          APIs, aplicações e ferramentas que colocam dados em uso.
+          Construo plataformas SaaS multi-tenant, pipelines de dados, APIs, ferramentas de BI e sistemas operáveis por IA — da modelagem em PostgreSQL até o produto em produção.
         </p>
         <div class="hero-meta" aria-label="Tecnologias principais">
-          <span>Python</span><span>PostgreSQL</span><span>FastAPI</span><span>React</span><span>TypeScript</span>
+          <span>Python</span>
+          <span>PostgreSQL</span>
+          <span>FastAPI</span>
+          <span>TypeScript</span>
+          <span>Next.js</span>
+          <span>Docker</span>
+          <span>MCP</span>
         </div>
         <div class="actions">
           <a class="button primary" href="/projetos">Ver projetos</a>
-          <a class="button secondary" href="/sobre">Sobre mim</a>
+          <a class="button secondary" href="https://www.webcod.com.br" rel="external">Conhecer a WebCod ↗</a>
         </div>
       </div>
       <aside class="hero-aside" aria-label="Ficha técnica">
         <div class="hero-aside-topline"><span>PROFILE / 2026</span><span class="status-dot"></span></div>
         <dl>
-          <div><dt>Atuação atual</dt><dd>Engenharia de Dados + Software</dd></div>
-          <div><dt>Localização</dt><dd>Recife, Pernambuco</dd></div>
-          <div><dt>Foco</dt><dd>Data Platforms · APIs · Automation · AI Tooling</dd></div>
+          <div>
+            <dt>Atuação</dt>
+            <dd>Engenharia de Dados + Software</dd>
+          </div>
+          <div>
+            <dt>Produto próprio</dt>
+            <dd><a href="https://www.webcod.com.br" rel="external">WebCod — SaaS &amp; MCP</a></dd>
+          </div>
+          <div>
+            <dt>Foco</dt>
+            <dd>SaaS · Data Platforms · BI · AI Tooling</dd>
+          </div>
         </dl>
-        <div class="hero-aside-footer"><span>01</span><span>systems / data / context</span></div>
+        <div class="hero-aside-footer"><span>01</span><span>systems / data / ai</span></div>
       </aside>
     </div>
   </section>
@@ -89,7 +112,7 @@ const jsonLd = {
       <div class="section-header">
         <h2><span class="section-number">01</span>Projetos selecionados</h2>
         <p>
-          Engenharia aplicada a problemas reais: software, dados, geoespacial, automação e ferramentas para agentes de IA.
+          Produto SaaS em produção, plataformas institucionais de dados, geoespacial e toolkit de engenharia para Power BI.
         </p>
       </div>
       <div class="project-list">
@@ -104,29 +127,36 @@ const jsonLd = {
           />
         ))}
       </div>
+      <div class="actions">
+        <a class="button secondary" href="/projetos">Todos os projetos</a>
+      </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-header">
         <h2><span class="section-number">02</span>Como eu trabalho</h2>
         <p>
-          Meu foco não é apenas mover dados ou construir telas isoladas. Trabalho na cadeia completa entre origem, regra de negócio e produto final.
+          Trabalho na cadeia completa entre origem, regra de negócio, camada analítica, produto final e operação segura.
         </p>
       </div>
-      <div class="stack-grid">
+      <div class="stack-grid stack-grid-4">
         <div class="stack-block">
           <h3>Dados</h3>
-          <p>ETL/ELT, integração de APIs, histórico, qualidade, modelagem e PostgreSQL.</p>
+          <p>ETL/ELT, integração de APIs, histórico, snapshots, modelagem dimensional e PostgreSQL.</p>
         </div>
         <div class="stack-block">
-          <h3>Software</h3>
-          <p>FastAPI, Node.js, React, TypeScript, APIs REST, autenticação, testes e arquitetura.</p>
+          <h3>Software &amp; SaaS</h3>
+          <p>FastAPI, Next.js, React, TypeScript, Node.js, APIs multi-tenant, Docker e CI/CD.</p>
         </div>
         <div class="stack-block">
-          <h3>Operação</h3>
-          <p>Git, CI/CD, observabilidade, documentação técnica, auditoria e rastreabilidade.</p>
+          <h3>AI Tooling &amp; MCP</h3>
+          <p>Servidores Model Context Protocol, OAuth 2.1, widgets MCP Apps e sandbox com Playwright.</p>
+        </div>
+        <div class="stack-block">
+          <h3>Analytics &amp; BI</h3>
+          <p>Power BI, custom visuals ECharts, auditoria, rastreabilidade e indicadores operacionais.</p>
         </div>
       </div>
     </div>
@@ -137,7 +167,7 @@ const jsonLd = {
       <div class="section-header">
         <h2><span class="section-number">03</span>Escrevo sobre engenharia</h2>
         <p>
-          Notas técnicas sobre decisões que surgem no desenvolvimento de sistemas, pipelines e ferramentas orientadas a dados.
+          Notas técnicas sobre decisões reais em SaaS multi-tenant, servidores MCP, rastreabilidade e sistemas orientados a dados.
         </p>
       </div>
       <div class="article-list">

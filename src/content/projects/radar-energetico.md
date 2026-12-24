@@ -1,7 +1,7 @@
 ---
 title: "Radar Energético"
 summary: "Sistema em desenvolvimento para análise de contas de energia, priorização de riscos e apoio à gestão operacional."
-order: 5
+order: 7
 status: "Em desenvolvimento"
 period: "2026 — atual"
 role: "Engenharia de dados e software"

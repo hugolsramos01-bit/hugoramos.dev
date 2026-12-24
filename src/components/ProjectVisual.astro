@@ -6,9 +6,11 @@ interface Props {
 
 const { slug, stack } = Astro.props;
 const label = {
+  webcod: 'WEBCOD / SAAS + MCP',
   'agentic-mcp': 'MCP / REPOSITÓRIO',
   'atlas-pe': 'ATLAS.PE / HISTÓRICO',
   geope: 'GEOPE / TERRITÓRIO',
+  'powerbi-echarts-toolkit': 'BI / ECHARTS + PBIX',
   datafrota: 'DATAFROTA / OPERAÇÃO',
   'radar-energetico': 'RADAR / INDICADORES',
 }[slug] ?? 'PROJETO / SISTEMA';
@@ -23,6 +25,38 @@ const label = {
         <span>{label}</span>
         <span class="visual-signal"></span>
       </div>
+
+      {slug === 'webcod' && (
+        <div class="visual-webcod">
+          <div class="visual-webcod-bar">
+            <span class="pill-live">46 TOOLS</span>
+            <span class="pill-oauth">OAUTH 2.1</span>
+          </div>
+          <div class="visual-webcod-rows">
+            <div><span>tenant</span><b>restaurante.com.br</b></div>
+            <div><span>mcp</span><b>apps + playwright</b></div>
+            <div><span>billing</span><b>asaas · whatsapp</b></div>
+          </div>
+        </div>
+      )}
+
+      {slug === 'powerbi-echarts-toolkit' && (
+        <div class="visual-toolkit">
+          <div class="visual-toolkit-bars">
+            <i style="height: 46%"></i>
+            <i style="height: 78%"></i>
+            <i style="height: 62%"></i>
+            <i style="height: 92%"></i>
+            <i style="height: 70%"></i>
+          </div>
+          <div class="visual-toolkit-chips">
+            <span>Temporal</span>
+            <span>Comparação</span>
+            <span>Matriz</span>
+          </div>
+          <div class="visual-toolkit-meta">apply-plan · sha-256</div>
+        </div>
+      )}
 
       {slug === 'agentic-mcp' && (
         <div class="visual-mcp">

@@ -1,13 +1,13 @@
 ---
 title: "Agentic MCP"
 summary: "Servidor MCP open source para conectar agentes de IA a repositórios locais com edição estruturada, Git, shell controlado e navegação semântica."
-order: 1
+order: 6
 status: "Open source"
 period: "2026 — atual"
 role: "Criador e mantenedor"
 stack: ["TypeScript", "Node.js", "Model Context Protocol", "Git", "AST"]
 externalUrl: "https://github.com/hugolsramos01-bit/mcp-agentic-server"
-featured: true
+featured: false
 public: true
 ---
 
