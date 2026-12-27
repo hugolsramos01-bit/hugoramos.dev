@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const description = 'Sobre Hugo Ramos: profissional de Engenharia de Dados e Software em Recife, criador da WebCod, com experiência em Python, PostgreSQL, FastAPI, Next.js, TypeScript, Docker, Power BI e MCP.';
+const description = 'Sobre Hugo Ramos: desenvolvedor e engenheiro de dados e software em Recife, criador da WebCod, com experiência em Python, PostgreSQL, FastAPI, Next.js, TypeScript, Docker, Power BI e MCP.';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -13,26 +13,27 @@ const jsonLd = {
     '@type': 'Person',
     '@id': 'https://hugoramos.dev/#person',
     name: 'Hugo Ramos',
-    alternateName: 'Hugo Leonardo dos Santos Ramos',
+    alternateName: ['Hugo Leonardo dos Santos Ramos', 'Hugo Ramos Dev'],
     url: 'https://hugoramos.dev/',
-    jobTitle: 'Data & Software Engineer',
+    jobTitle: 'Desenvolvedor e Engenheiro de Dados e Software (Data & Software Engineer)',
     sameAs: [
       'https://www.linkedin.com/in/hugo-sramos/',
       'https://github.com/hugolsramos01-bit',
       'https://www.webcod.com.br',
+      'https://www.npmjs.com/~hugolsramos01-bit',
     ],
   },
 };
 ---
 
-<BaseLayout title="Sobre Hugo Ramos — Engenharia de Dados e Software" description={description} jsonLd={jsonLd}>
+<BaseLayout title="Sobre Hugo Ramos — Desenvolvedor e Engenheiro de Dados e Software" description={description} jsonLd={jsonLd}>
   <header class="page-header">
     <div class="container">
       <p class="eyebrow">Sobre</p>
       <h1>Engenharia de dados e software, no mesmo problema.</h1>
       <p>
-        Sou Hugo Ramos, profissional de tecnologia em Recife. Trabalho entre dados, backend, produto SaaS e AI Tooling,
-        com foco em Python, PostgreSQL, FastAPI, TypeScript, Next.js, Docker e Model Context Protocol.
+        Sou Hugo Ramos, desenvolvedor de software e engenheiro de dados em Recife, Pernambuco. Trabalho entre dados, backend, produto SaaS (WebCod) e AI Tooling (MCP),
+        com foco em Python, PostgreSQL, FastAPI, TypeScript, Next.js e Docker.
       </p>
     </div>
   </header>

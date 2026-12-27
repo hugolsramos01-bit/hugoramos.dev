@@ -10,23 +10,23 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
   .slice(0, 3);
 
-const description = 'Hugo Ramos é engenheiro de dados e software em Recife, construindo pipelines, APIs, plataformas SaaS multi-tenant, ferramentas de BI e sistemas operáveis por IA.';
+const description = 'Hugo Ramos é desenvolvedor e engenheiro de dados e software em Recife, Pernambuco — criador da WebCod, construindo plataformas SaaS multi-tenant, APIs, pipelines, ferramentas de BI e servidores MCP.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   '@id': 'https://hugoramos.dev/#profile-page',
   url: 'https://hugoramos.dev/',
-  name: 'Hugo Ramos — Engenharia de Dados e Software',
+  name: 'Hugo Ramos — Desenvolvedor e Engenheiro de Dados e Software',
   description,
   mainEntity: {
     '@type': 'Person',
     '@id': 'https://hugoramos.dev/#person',
     name: 'Hugo Ramos',
-    alternateName: 'Hugo Leonardo dos Santos Ramos',
+    alternateName: ['Hugo Leonardo dos Santos Ramos', 'Hugo Ramos Dev'],
     url: 'https://hugoramos.dev/',
-    jobTitle: 'Data & Software Engineer',
-    description: 'Profissional de Engenharia de Dados e Engenharia de Software com atuação em plataformas SaaS multi-tenant, pipelines, APIs, BI e ferramentas MCP.',
+    jobTitle: 'Desenvolvedor e Engenheiro de Dados e Software (Data & Software Engineer)',
+    description: 'Desenvolvedor de software e engenheiro de dados em Recife, Pernambuco, com atuação em plataformas SaaS multi-tenant, pipelines, APIs, BI e ferramentas MCP.',
     homeLocation: {
       '@type': 'Place',
       name: 'Recife, Pernambuco, Brasil',
@@ -35,6 +35,7 @@ const jsonLd = {
       'https://www.linkedin.com/in/hugo-sramos/',
       'https://github.com/hugolsramos01-bit',
       'https://www.webcod.com.br',
+      'https://www.npmjs.com/~hugolsramos01-bit',
     ],
     knowsAbout: [
       'Data Engineering',
@@ -60,17 +61,17 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title="Hugo Ramos — Engenharia de Dados e Software"
+  title="Hugo Ramos — Desenvolvedor e Engenheiro de Dados e Software | Recife"
   description={description}
   jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">Recife, Pernambuco · Data &amp; Software Engineering</p>
+        <p class="eyebrow">Recife, Pernambuco · Software Developer &amp; Data Engineer</p>
         <h1>Hugo Ramos<span>dados que viram sistemas.</span></h1>
         <p class="hero-copy">
-          Construo plataformas SaaS multi-tenant, pipelines de dados, APIs, ferramentas de BI e sistemas operáveis por IA — da modelagem em PostgreSQL até o produto em produção.
+          Desenvolvedor e engenheiro de dados e software. Construo plataformas SaaS multi-tenant, pipelines de dados, APIs, ferramentas de BI e sistemas operáveis por IA — da modelagem em PostgreSQL até o produto em produção.
         </p>
         <div class="hero-meta" aria-label="Tecnologias principais">
           <span>Python</span>

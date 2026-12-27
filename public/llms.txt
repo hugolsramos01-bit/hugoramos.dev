@@ -1,10 +1,10 @@
 # Hugo Ramos
 
-> Site profissional de Hugo Ramos, engenheiro de dados e software em Recife, Pernambuco, Brasil.
+> Site profissional de Hugo Ramos, desenvolvedor de software e engenheiro de dados em Recife, Pernambuco, Brasil.
 
 ## Sobre
 
-Hugo Ramos atua na interseção entre Engenharia de Dados e Engenharia de Software, construindo pipelines, APIs, plataformas SaaS multi-tenant em produção, ferramentas de BI e sistemas operáveis por IA.
+Hugo Ramos é desenvolvedor e engenheiro de dados e software, construindo pipelines, APIs, plataformas SaaS multi-tenant em produção (WebCod), ferramentas de BI e sistemas operáveis por IA.
 
 Especialidades: Python, PostgreSQL, SQL, FastAPI, TypeScript, Next.js, React, Node.js, Docker, ETL/ELT, Power BI, ECharts, OAuth 2.1, Playwright, auditoria, rastreabilidade e Model Context Protocol (MCP).
 
