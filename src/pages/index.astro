@@ -82,7 +82,7 @@ const jsonLd = {
           <span>MCP</span>
         </div>
         <div class="actions">
-          <a class="button primary" href="/projetos">Ver projetos</a>
+          <a class="button primary" href="/projetos/">Ver projetos</a>
           <a class="button secondary" href="https://www.webcod.com.br" rel="external">Conhecer a WebCod ↗</a>
         </div>
       </div>
@@ -128,7 +128,7 @@ const jsonLd = {
         ))}
       </div>
       <div class="actions">
-        <a class="button secondary" href="/projetos">Todos os projetos</a>
+        <a class="button secondary" href="/projetos/">Todos os projetos</a>
       </div>
     </div>
   </section>
@@ -172,7 +172,7 @@ const jsonLd = {
       </div>
       <div class="article-list">
         {articles.map((article) => (
-          <a class="article-row" href={`/artigos/${article.id}`}>
+          <a class="article-row" href={`/artigos/${article.id}/`}>
             <time datetime={article.data.publishedAt.toISOString()}>
               {article.data.publishedAt.toLocaleDateString('pt-BR', { year: 'numeric', month: 'short' })}
             </time>
@@ -185,7 +185,7 @@ const jsonLd = {
         ))}
       </div>
       <div class="actions">
-        <a class="button secondary" href="/artigos">Todos os artigos</a>
+        <a class="button secondary" href="/artigos/">Todos os artigos</a>
       </div>
     </div>
   </section>

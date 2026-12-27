@@ -16,7 +16,7 @@ interface Props {
 
 const { article } = Astro.props;
 const { Content } = await render(article);
-const canonical = new URL(`/artigos/${article.id}`, Astro.site).toString();
+const canonical = new URL(`/artigos/${article.id}/`, Astro.site).toString();
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -82,7 +82,7 @@ const jsonLd = {
 
   <section class="section">
     <div class="narrow">
-      <a href="/artigos">← Voltar para artigos</a>
+      <a href="/artigos/">← Voltar para artigos</a>
     </div>
   </section>
 </BaseLayout>
