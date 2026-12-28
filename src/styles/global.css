@@ -1030,7 +1030,7 @@ main {
 }
 
 .article-list-more {
-  margin: 1.5rem 0 0 calc(140px + 1.5rem);
+  margin: 1.5rem 0 0 calc(140px + 1.5rem + 0.75rem);
 }
 
 .article-list-more a {
@@ -1382,7 +1382,7 @@ main {
   }
 
   .article-list-more {
-    margin-left: 0;
+    margin-left: 0.25rem;
   }
 
   .project-card {
