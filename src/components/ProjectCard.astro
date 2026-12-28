@@ -6,17 +6,18 @@ interface Props {
   slug: string;
   status?: string;
   stack: string[];
+  hideIndex?: boolean;
 }
 
 import ProjectVisual from './ProjectVisual.astro';
 
-const { index, title, summary, slug, status, stack } = Astro.props;
+const { index, title, summary, slug, status, stack, hideIndex = false } = Astro.props;
 ---
 
 <a class="project-card" href={`/projetos/${slug}/`}>
   <ProjectVisual slug={slug} stack={stack} />
   <div class="project-card-copy">
-    <div class="project-index">{index}{status ? ` · ${status}` : ''}</div>
+    <div class="project-index">{hideIndex ? status : `${index}${status ? ` · ${status}` : ''}`}</div>
     <h3>{title}</h3>
     <p>{summary}</p>
   </div>

@@ -920,6 +920,24 @@ main {
   transform: translateY(-2px);
 }
 
+.home-stack-grid .stack-block {
+  padding: 0 1.4rem;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  transition: none;
+}
+
+.home-stack-grid .stack-block:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.home-stack-grid .stack-block:hover {
+  transform: none;
+}
+
 .stack-block h3 {
   margin: 0 0 0.65rem;
   font-size: 1rem;
@@ -1033,14 +1051,20 @@ main {
   margin: 1.5rem 0 0 calc(140px + 1.5rem + 0.75rem);
 }
 
-.article-list-more a {
+.project-list-more {
+  margin-top: 1.5rem;
+}
+
+.article-list-more a,
+.project-list-more a {
   color: var(--accent);
   font-weight: 650;
   text-decoration: none;
   transition: opacity 160ms ease;
 }
 
-.article-list-more a:hover {
+.article-list-more a:hover,
+.project-list-more a:hover {
   opacity: 0.7;
   text-decoration: underline;
 }
@@ -1327,6 +1351,10 @@ main {
 
 /* Responsive */
 @media (max-width: 1020px) {
+  .home-stack-grid .stack-block:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
   .stack-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1383,6 +1411,17 @@ main {
 
   .article-list-more {
     margin-left: 0.25rem;
+  }
+
+  .home-stack-grid .stack-block {
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .home-stack-grid .stack-block:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
 
   .project-card {
