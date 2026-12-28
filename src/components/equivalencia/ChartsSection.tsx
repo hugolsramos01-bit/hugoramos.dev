@@ -285,6 +285,24 @@ export function ChartsSection({
                 </span>
               </div>
             </div>
+            <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+              {donutData.map((entry) => (
+                <span key={entry.name} className="inline-flex items-center gap-1">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: entry.color }}
+                  />
+                  <span>
+                    {entry.name}{' '}
+                    <strong className="font-mono font-medium text-slate-700 tabular-nums dark:text-slate-300">
+                      {cltTotal > 0
+                        ? `${((entry.value / cltTotal) * 100).toFixed(0)}%`
+                        : '0%'}
+                    </strong>
+                  </span>
+                </span>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
@@ -306,7 +324,9 @@ export function ChartsSection({
                       dataKey="net"
                       type="number"
                       domain={[3000, 12000]}
-                      tickFormatter={(v) => `${v / 1000}k`}
+                      tickFormatter={(v) =>
+                        `${(Number(v) / 1000).toFixed(Number(v) % 1000 === 0 ? 0 : 1).replace('.', ',')}k`
+                      }
                       tick={{ fontSize: 11, fill: tickColor }}
                       axisLine={false}
                       tickLine={false}
@@ -368,6 +388,24 @@ export function ChartsSection({
                   </LineChart>
                 </ResponsiveContainer>
               )}
+            </div>
+            <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-0.5 w-3 rounded bg-emerald-600" />
+                Equivalência TI
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-0.5 w-3 border-t border-dashed border-slate-500" />
+                Comissionado
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full" style={{ background: netColor }} />
+                Atual
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                Empate
+              </span>
             </div>
           </CardContent>
         </Card>

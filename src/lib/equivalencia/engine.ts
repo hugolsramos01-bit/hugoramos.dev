@@ -807,51 +807,109 @@ export function buildScenarioRows(
   });
 }
 
+export function calculateNetForMultiplier(
+  state: SimulatorState,
+  multiplier: number,
+  rules: TaxRulesConfig = TAX_RULES_2026,
+): { netNeeded: number; grossNeeded: number } {
+  const commMonthlyTarget =
+    getCommissionedMonthlyTotal(state.commissioned).equivalenciaTotal * multiplier;
+  const netNeeded = findBreakEvenNet(
+    commMonthlyTarget,
+    (candidateNet) =>
+      calculateMonthlyEquivalent(
+        state,
+        { salaryMode: 'net', salaryValue: candidateNet },
+        rules,
+      ).clt.equivalenciaTotal,
+  );
+  const grossNeeded = netToGross(netNeeded, {
+    irrfDependents: state.clt.irrfDependents,
+    otherLegalDeductions: state.clt.otherLegalDeductions,
+    applyAdditionalDiscountsToNet: false,
+    rules,
+  });
+  return { netNeeded, grossNeeded };
+}
+
 export function buildContextualInsights(
   monthly: MonthlyEquivalentResult,
   annual: AnnualEquivalentResult,
   breakEven: BreakEvenResult,
   formatBRL: (v: number) => string,
+  periodView: 'monthly' | 'annual' = 'monthly',
 ): string[] {
   const insights: string[] = [];
 
+  if (periodView === 'annual') {
+    if (annual.winner === 'clt') {
+      insights.push(
+        `No acumulado anual, TI supera o comissionado em ${formatBRL(annual.diffAnnual)} (${annual.diffAnnualPercent.toFixed(1).replace('.', ',')}%).`,
+      );
+    } else if (annual.winner === 'commissioned') {
+      insights.push(
+        `No acumulado anual, o comissionado fica ${formatBRL(Math.abs(annual.diffAnnual))} à frente. Empate anual em ${formatBRL(breakEven.annualNetNeeded)} líq./mês.`,
+      );
+    } else {
+      insights.push(
+        'Na projeção anual, esse salário está exatamente no ponto de equilíbrio econômico.',
+      );
+    }
+
+    insights.push(
+      `O FGTS anual estimado soma ${formatBRL(annual.clt.annualFgts)} (sem incluir multa rescisória de 40%).`,
+    );
+    insights.push(
+      `Folha líquida anual em TI (12 salários + 13º + férias): ${formatBRL(annual.clt.totalNetPayroll)}.`,
+    );
+    const totalAnnualNonSalary =
+      annual.clt.annualBenefits + annual.clt.annualPlrAndBonuses + annual.clt.annualFgts;
+    const share =
+      annual.clt.totalEconomic > 0
+        ? (totalAnnualNonSalary / annual.clt.totalEconomic) * 100
+        : 0;
+    insights.push(
+      `Benefícios, PLR e FGTS compõem ${share.toFixed(1).replace('.', ',')}% da remuneração anual em TI.`,
+    );
+    return insights;
+  }
+
+  // Modo mensal (exatamente 4 cards — sem órfão no grid 2x2)
   if (monthly.winner === 'clt') {
     insights.push(
-      `Com esse salário e os benefícios selecionados, sua remuneração econômica em TI supera o cargo comissionado em ${formatBRL(monthly.diffTotal)}/mês (${monthly.diffTotalPercent.toFixed(1).replace('.', ',')}%).`,
+      `No pacote mensal total, TI supera o comissionado em ${formatBRL(monthly.diffTotal)} (${monthly.diffTotalPercent.toFixed(1).replace('.', ',')}%).`,
     );
   } else if (monthly.winner === 'commissioned') {
     insights.push(
-      `Você precisa de ${formatBRL(breakEven.netNeededTotal)} líquidos em TI (${formatBRL(breakEven.grossNeededTotal)} brutos) para igualar o cargo comissionado considerando os benefícios ativos.`,
+      `Você precisa de ${formatBRL(breakEven.netNeededTotal)} líq. (${formatBRL(breakEven.grossNeededTotal)} bruto) para empatar com os benefícios ativos.`,
     );
   } else {
     insights.push(
-      'Esse salário está exatamente no ponto de equilíbrio econômico em relação ao cargo comissionado.',
+      'No comparativo mensal, esse salário está exatamente no ponto de equilíbrio econômico.',
     );
   }
 
   if (monthly.benefits.fgts > 0) {
     insights.push(
-      `O FGTS representa ${formatBRL(monthly.benefits.fgts)}/mês de patrimônio acumulado (não disponível em conta no mês).`,
+      `FGTS de ${formatBRL(monthly.benefits.fgts)}/mês entra como patrimônio (não disponível na conta). Sem ele: ${formatBRL(monthly.clt.poderCompraAmpliado)}.`,
     );
+  } else {
     insights.push(
-      `Mesmo sem considerar o FGTS, sua remuneração equivalente (poder de compra ampliado) é de ${formatBRL(monthly.clt.poderCompraAmpliado)}.`,
+      `Com o FGTS desativado, a equivalência reflete apenas dinheiro disponível e benefícios de uso/economia (${formatBRL(monthly.clt.poderCompraAmpliado)}).`,
     );
   }
 
-  const totalBenefits = monthly.benefits.totalWithFgts;
   const benefitShare =
     monthly.clt.equivalenciaTotal > 0
-      ? (totalBenefits / monthly.clt.equivalenciaTotal) * 100
+      ? (monthly.benefits.totalWithFgts / monthly.clt.equivalenciaTotal) * 100
       : 0;
-  if (totalBenefits > 0) {
-    insights.push(
-      `Os benefícios e FGTS representam ${benefitShare.toFixed(1).replace('.', ',')}% da sua remuneração econômica em TI.`,
-    );
-  }
+  insights.push(
+    `Benefícios${monthly.benefits.fgts > 0 ? ' e FGTS' : ''} representam ${benefitShare.toFixed(1).replace('.', ',')}% da remuneração econômica mensal em TI.`,
+  );
 
   const annualSign = annual.diffAnnual >= 0 ? 'a mais' : 'a menos';
   insights.push(
-    `Na projeção anual (13º, adicional de férias, benefícios e FGTS), TI gera ${formatBRL(Math.abs(annual.diffAnnual))} ${annualSign} que o comissionado.`,
+    `Na projeção anual (13º, adicional de férias e benefícios), TI gera ${formatBRL(Math.abs(annual.diffAnnual))} ${annualSign}.`,
   );
 
   return insights;

@@ -123,7 +123,7 @@ function BenefitRow({
               </a>
             )}
           </div>
-          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
             {description}
             {suffix ? ` ${suffix}` : ''}
           </p>
@@ -220,7 +220,7 @@ export function BenefitsConfigCard({
                     <ExternalLink className="h-2.5 w-2.5" />
                   </a>
                 </div>
-                <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
                   Depósito do empregador — não disponível no mês
                 </p>
               </div>
@@ -581,7 +581,7 @@ export function BenefitsConfigCard({
                     vacationBonusPercent: Math.max(0, Number(e.target.value) || 0),
                   })
                 }
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100"
+                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -599,7 +599,7 @@ export function BenefitsConfigCard({
                       e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0),
                   })
                 }
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100"
+                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -617,7 +617,7 @@ export function BenefitsConfigCard({
                       e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0),
                   })
                 }
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100"
+                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </label>
           </div>

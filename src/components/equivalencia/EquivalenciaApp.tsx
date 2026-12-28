@@ -7,6 +7,7 @@ import {
   calculateAnnualEquivalent,
   calculateBreakEven,
   calculateMonthlyEquivalent,
+  calculateNetForMultiplier,
 } from '../../lib/equivalencia/engine';
 import {
   buildSummaryText,
@@ -14,6 +15,8 @@ import {
   encodeStateToSearchParams,
   exportScenariosToCsv,
   formatBRL,
+  formatPercent,
+  formatSignedBRL,
 } from '../../lib/equivalencia/format';
 import { SCENARIO_NET_VALUES } from '../../lib/equivalencia/taxRules2026';
 import {
@@ -42,6 +45,8 @@ export function EquivalenciaApp() {
   const [hydrated, setHydrated] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [shared, setShared] = React.useState(false);
+  const [showCompactBar, setShowCompactBar] = React.useState(false);
+  const heroSentinelRef = React.useRef<HTMLDivElement | null>(null);
 
   // Carrega tema, URL params e LocalStorage no cliente
   React.useEffect(() => {
@@ -105,6 +110,17 @@ export function EquivalenciaApp() {
     }
   }, [theme, hydrated]);
 
+  React.useEffect(() => {
+    const el = heroSentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowCompactBar(!entry.isIntersecting),
+      { threshold: 0, rootMargin: '-56px 0px 0px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hydrated]);
+
   const monthly = React.useMemo(
     () => calculateMonthlyEquivalent(state),
     [state],
@@ -114,13 +130,28 @@ export function EquivalenciaApp() {
     [state],
   );
   const breakEven = React.useMemo(() => calculateBreakEven(state), [state]);
+  const targetPlus10 = React.useMemo(
+    () => calculateNetForMultiplier(state, 1.1),
+    [state],
+  );
+  const targetPlus20 = React.useMemo(
+    () => calculateNetForMultiplier(state, 1.2),
+    [state],
+  );
   const scenarioRows = React.useMemo(
     () => buildScenarioRows(state, SCENARIO_NET_VALUES),
     [state],
   );
   const insights = React.useMemo(
-    () => buildContextualInsights(monthly, annual, breakEven, formatBRL),
-    [monthly, annual, breakEven],
+    () =>
+      buildContextualInsights(
+        monthly,
+        annual,
+        breakEven,
+        formatBRL,
+        state.periodView,
+      ),
+    [monthly, annual, breakEven, state.periodView],
   );
 
   const handleModeChange = (nextMode: SalaryMode) => {
@@ -194,11 +225,11 @@ export function EquivalenciaApp() {
     URL.revokeObjectURL(url);
   };
 
-  const handleSimulateBreakEven = () => {
+  const handleSimulateNet = (netValue: number) => {
     setState((prev) => ({
       ...prev,
       salaryMode: 'net',
-      salaryValue: breakEven.netNeededTotal,
+      salaryValue: netValue,
     }));
   };
 
@@ -272,6 +303,63 @@ export function EquivalenciaApp() {
           </div>
         </header>
 
+        {/* Barra compacta fixa (aparece somente quando o Hero sai da tela) */}
+        {showCompactBar && (
+          <div className="sticky top-14 z-20 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090d16]/95">
+            <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+              <div className="flex items-center gap-2">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Equivalência ({state.periodView === 'annual' ? 'anual' : 'mensal'}):
+                </span>
+                <strong className="font-mono text-sm font-semibold text-slate-950 tabular-nums dark:text-white">
+                  {formatBRL(
+                    state.periodView === 'annual'
+                      ? annual.clt.totalEconomic
+                      : monthly.clt.equivalenciaTotal,
+                  )}
+                </strong>
+                <span
+                  className={
+                    (state.periodView === 'annual'
+                      ? annual.winner
+                      : monthly.winner) === 'clt'
+                      ? 'rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 tabular-nums dark:bg-emerald-950/70 dark:text-emerald-300'
+                      : 'rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 tabular-nums dark:bg-rose-950/70 dark:text-rose-300'
+                  }
+                >
+                  {formatSignedBRL(
+                    state.periodView === 'annual'
+                      ? annual.diffAnnual
+                      : monthly.diffTotal,
+                  )}{' '}
+                  (
+                  {formatPercent(
+                    state.periodView === 'annual'
+                      ? annual.diffAnnualPercent
+                      : monthly.diffTotalPercent,
+                    true,
+                  )}
+                  )
+                </span>
+              </div>
+              <div className="hidden items-center gap-3 text-slate-500 sm:flex dark:text-slate-400">
+                <span>
+                  Líquido TI:{' '}
+                  <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
+                    {formatBRL(monthly.payslip.netSalary)}
+                  </strong>
+                </span>
+                <span>
+                  Empate:{' '}
+                  <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
+                    {formatBRL(breakEven.netNeededTotal)}
+                  </strong>
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Dashboard principal — 40% controles / 60% resultados em desktop */}
         <main className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6">
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
@@ -316,7 +404,7 @@ export function EquivalenciaApp() {
 
             {/* Coluna direita: resultados em tempo real (7/12 ≈ 59%) */}
             <div className="space-y-4 lg:col-span-7">
-              <div className="hidden lg:sticky lg:top-[68px] lg:z-20 lg:block">
+              <div ref={heroSentinelRef} className="hidden lg:block">
                 <EquivalenceHeroCard
                   periodView={state.periodView}
                   monthly={monthly}
@@ -332,11 +420,11 @@ export function EquivalenciaApp() {
                 />
               </div>
 
-              {/* Insights determinísticos */}
+              {/* Insights determinísticos (exatamente 4 itens — grid 2x2 limpo) */}
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800/80 dark:bg-slate-900/90">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                  Resumo contextual
+                  Resumo contextual ({state.periodView === 'annual' ? 'anual' : 'mensal'})
                 </div>
                 <ul className="grid grid-cols-1 gap-1.5 text-xs leading-relaxed text-slate-600 sm:grid-cols-2 dark:text-slate-300">
                   {insights.map((text, idx) => (
@@ -352,7 +440,9 @@ export function EquivalenciaApp() {
 
               <BreakEvenCard
                 breakEven={breakEven}
-                onSimulateBreakEven={handleSimulateBreakEven}
+                targetPlus10={targetPlus10}
+                targetPlus20={targetPlus20}
+                onSimulateNet={handleSimulateNet}
               />
 
               <PayslipCard monthly={monthly} />

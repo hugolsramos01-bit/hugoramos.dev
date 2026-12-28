@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import {
+  AlertTriangle,
   Check,
   Copy,
   Download,
@@ -236,6 +237,22 @@ export function EquivalenceHeroCard({
             </div>
           </div>
         )}
+
+        {/* Alerta explícito de fluxo de caixa (mensal) */}
+        {!isAnnual &&
+          monthly.winner === 'clt' &&
+          monthly.diffCashOnly < -1 && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                <strong>Atenção ao fluxo de caixa:</strong> você ganha{' '}
+                <strong className="font-mono tabular-nums">{formatSignedBRL(monthly.diffTotal)}</strong>{' '}
+                no pacote total, mas terá{' '}
+                <strong className="font-mono tabular-nums">{formatBRL(Math.abs(monthly.diffCashOnly))}</strong>{' '}
+                a menos em dinheiro livre na conta por mês.
+              </span>
+            </div>
+          )}
 
         {/* Ações rápidas */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800/80">

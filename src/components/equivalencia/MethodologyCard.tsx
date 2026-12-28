@@ -12,7 +12,7 @@ import { cn } from '../../lib/equivalencia/utils';
 import { Card, CardContent } from './ui/Card';
 
 export function MethodologyCard() {
-  const [open, setOpen] = React.useState(true);
+  const [open, setOpen] = React.useState(false);
 
   return (
     <Card>
@@ -21,16 +21,27 @@ export function MethodologyCard() {
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400 dark:hover:bg-slate-800/40"
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400 dark:hover:bg-slate-800/40"
         >
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-            <div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Metodologia, origem dos dados e fontes oficiais (2026)
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BookOpen className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Metodologia, origem dos dados e fontes oficiais (2026)
+                </span>
+                <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  CCT MTE PE001209/2026
+                </span>
+                <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 sm:inline-flex dark:bg-slate-800 dark:text-slate-300">
+                  INSS / IRRF 2026
+                </span>
+                <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 sm:inline-flex dark:bg-slate-800 dark:text-slate-300">
+                  TCE-PE 006/2023
+                </span>
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                CCT TI-PE 2026/2027 (PE001209/2026), INSS, IRRF, Lei nº 15.270/2025, FGTS e Contrato ATI-PE × Ibrowse
+              <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Clique para consultar cláusulas, tabelas progressivas, Lei nº 15.270/2025 e links oficiais
               </div>
             </div>
           </div>

@@ -42,9 +42,9 @@ export function ScenarioTableCard({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead>
-              <tr className="border-y border-slate-100 bg-slate-50/70 text-[11px] font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
-                <th className="py-2.5 pl-5 pr-3">Bruto CLT</th>
-                <th className="px-3 py-2.5">Líquido CLT</th>
+              <tr className="border-y border-slate-100 bg-slate-50/90 text-[11px] font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-400">
+                <th className="sticky left-0 z-10 bg-slate-50 py-2.5 pl-5 pr-3 dark:bg-slate-800">Líquido CLT</th>
+                <th className="px-3 py-2.5">Bruto CLT</th>
                 <th className="px-3 py-2.5 text-right">INSS</th>
                 <th className="px-3 py-2.5 text-right">IRRF</th>
                 <th className="px-3 py-2.5 text-right">Benefícios</th>
@@ -80,16 +80,23 @@ export function ScenarioTableCard({
                         'ring-1 ring-inset ring-slate-900/20 dark:ring-emerald-500/40',
                     )}
                   >
-                    <td className="py-2.5 pl-5 pr-3 text-slate-600 dark:text-slate-300">
-                      {formatBRL(row.grossSalary)}
-                    </td>
-                    <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                    <td
+                      className={cn(
+                        'sticky left-0 z-10 py-2.5 pl-5 pr-3 font-semibold text-slate-900 dark:text-slate-100',
+                        isBreakEven
+                          ? 'bg-emerald-50 dark:bg-[#0c211c]'
+                          : 'bg-white dark:bg-slate-900',
+                      )}
+                    >
                       <span>{formatBRL(row.targetNet)}</span>
                       {isBreakEven && (
                         <span className="ml-2 inline-flex rounded bg-emerald-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
                           Empate
                         </span>
                       )}
+                    </td>
+                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
+                      {formatBRL(row.grossSalary)}
                     </td>
                     <td className="px-3 py-2.5 text-right text-slate-500 dark:text-slate-400">
                       {formatBRL(row.inss)}
