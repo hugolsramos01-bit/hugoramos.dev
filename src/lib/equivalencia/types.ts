@@ -9,6 +9,8 @@ export interface BenefitToggle {
 }
 
 export interface CommissionedConfig {
+  salaryMode?: SalaryMode;
+  grossSalary?: number;
   netSalary: number;
   mealAllowance: number;
   healthAllowance: number;
@@ -206,7 +208,9 @@ export const DEFAULT_STATE: SimulatorState = {
   periodView: 'monthly',
   comparisonBasis: 'total',
   commissioned: {
-    netSalary: 6753,
+    salaryMode: 'gross',
+    grossSalary: 6753,
+    netSalary: 5342.62,
     mealAllowance: 0,
     healthAllowance: 0,
     otherBenefits: 0,

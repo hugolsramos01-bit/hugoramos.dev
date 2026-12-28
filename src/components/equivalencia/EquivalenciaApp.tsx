@@ -35,7 +35,7 @@ import { PayslipCard } from './PayslipCard';
 import { SalarySliderCard } from './SalarySliderCard';
 import { ScenarioTableCard } from './ScenarioTableCard';
 
-const STORAGE_KEY = 'equivalencia-clt-2026-state-v1';
+const STORAGE_KEY = 'equivalencia-clt-2026-state-v2';
 const THEME_STORAGE_KEY = 'equivalencia-theme-v1';
 
 export function EquivalenciaApp() {

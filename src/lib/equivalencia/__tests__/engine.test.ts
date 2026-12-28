@@ -159,6 +159,7 @@ describe('Resultados de referência e ponto de equilíbrio', () => {
   it('R$ 6.753 − R$ 924 = R$ 5.829 líquidos considerando somente VA/VR', () => {
     const state: SimulatorState = {
       ...DEFAULT_STATE,
+      commissioned: { ...DEFAULT_STATE.commissioned, netSalary: 6753 },
       clt: {
         ...DEFAULT_STATE.clt,
         mealAllowance: { enabled: true, amount: 924 },
@@ -174,6 +175,7 @@ describe('Resultados de referência e ponto de equilíbrio', () => {
   it('R$ 6.753 − R$ 924 − R$ 259 = R$ 5.570 líquidos considerando VA/VR e saúde sem FGTS', () => {
     const state: SimulatorState = {
       ...DEFAULT_STATE,
+      commissioned: { ...DEFAULT_STATE.commissioned, netSalary: 6753 },
       clt: {
         ...DEFAULT_STATE.clt,
         mealAllowance: { enabled: true, amount: 924 },
@@ -218,7 +220,7 @@ describe('Comparação anual sem dupla contagem', () => {
     );
     // O adicional líquido de férias é apenas sobre os 40%, nunca sobre 140%
     expect(annual.clt.vacationBonusNet).toBeLessThan(annual.clt.thirteenthNet);
-    expect(annual.commissioned.regularSalariesNet).toBeCloseTo(6753 * 12, 2);
+    expect(annual.commissioned.regularSalariesNet).toBeCloseTo(5342.62 * 12, 2);
     expect(annual.commissioned.isEstimate).toBe(true);
   });
 

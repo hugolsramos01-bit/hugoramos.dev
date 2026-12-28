@@ -16,6 +16,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { grossToNet, netToGross } from '../../lib/equivalencia/engine';
 import { formatBRL } from '../../lib/equivalencia/format';
 import type {
   BenefitToggle,
@@ -440,31 +441,105 @@ export function BenefitsConfigCard({
       {/* Cargo comissionado de referência */}
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
-              <Building2 className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+                <Building2 className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+              </div>
+              <div>
+                <CardTitle>Servidor público comissionado</CardTitle>
+                <CardDescription>
+                  Sua base atual (sem FGTS).
+                </CardDescription>
+              </div>
             </div>
-            <div>
-              <CardTitle>Servidor público comissionado</CardTitle>
-              <CardDescription>
-                Sua base atual (sem FGTS).
-              </CardDescription>
+
+            <div
+              className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-slate-700 dark:bg-slate-800"
+              role="tablist"
+              aria-label="Modo de salário do comissionado"
+            >
+              {(['gross', 'net'] as const).map((m) => {
+                const active = (commissioned.salaryMode ?? 'gross') === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      if (active) return;
+                      if (m === 'net') {
+                        onCommissionedChange({
+                          salaryMode: 'net',
+                          netSalary: grossToNet(
+                            commissioned.grossSalary ?? 6753,
+                          ).netSalary,
+                        });
+                      } else {
+                        onCommissionedChange({
+                          salaryMode: 'gross',
+                          grossSalary: netToGross(commissioned.netSalary),
+                        });
+                      }
+                    }}
+                    className={cn(
+                      'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
+                      active
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-100'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200',
+                    )}
+                  >
+                    {m === 'gross' ? 'Bruto' : 'Líquido'}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-3 pt-0">
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                <Wallet className="h-3 w-3" /> Salário líquido
-              </span>
-              <MoneyInput
-                value={commissioned.netSalary}
-                ariaLabel="Salário líquido do comissionado"
-                className="w-full [&_input]:w-full"
-                onChange={(netSalary) => onCommissionedChange({ netSalary })}
-              />
-            </label>
+            {(commissioned.salaryMode ?? 'gross') === 'gross' ? (
+              <label className="flex flex-col gap-1">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <Wallet className="h-3 w-3" /> Salário bruto
+                </span>
+                <MoneyInput
+                  value={commissioned.grossSalary ?? 6753}
+                  ariaLabel="Salário bruto do comissionado"
+                  className="w-full [&_input]:w-full"
+                  onChange={(grossSalary) =>
+                    onCommissionedChange({
+                      grossSalary,
+                      netSalary: grossToNet(grossSalary).netSalary,
+                    })
+                  }
+                />
+                <span className="font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400">
+                  Líq. est.: {formatBRL(commissioned.netSalary)}
+                </span>
+              </label>
+            ) : (
+              <label className="flex flex-col gap-1">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <Wallet className="h-3 w-3" /> Salário líquido
+                </span>
+                <MoneyInput
+                  value={commissioned.netSalary}
+                  ariaLabel="Salário líquido do comissionado"
+                  className="w-full [&_input]:w-full"
+                  onChange={(netSalary) =>
+                    onCommissionedChange({
+                      netSalary,
+                      grossSalary: netToGross(netSalary),
+                    })
+                  }
+                />
+                <span className="font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400">
+                  Bruto est.: {formatBRL(commissioned.grossSalary ?? netToGross(commissioned.netSalary))}
+                </span>
+              </label>
+            )}
             <label className="flex flex-col gap-1">
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Vale-alimentação
