@@ -25,7 +25,6 @@ import type {
 import { cn } from '../../lib/equivalencia/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/Card';
 import { Switch } from './ui/Switch';
-import { InfoTooltip } from './ui/InfoTooltip';
 
 interface BenefitsConfigCardProps {
   commissioned: CommissionedConfig;
@@ -76,7 +75,6 @@ function BenefitRow({
   iconBg,
   label,
   description,
-  categoryBadge,
   toggle,
   onToggleChange,
   suffix,
@@ -85,7 +83,6 @@ function BenefitRow({
   iconBg: string;
   label: string;
   description: string;
-  categoryBadge?: string;
   toggle: BenefitToggle;
   onToggleChange: (next: BenefitToggle) => void;
   suffix?: string;
@@ -229,7 +226,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-violet-50 dark:bg-violet-950/60"
                       label="Auxílio-creche / escolar"
                       description="Por dependente elegível"
-                      categoryBadge="Economia"
                       toggle={clt.daycareAllowance}
                       onToggleChange={(daycareAllowance) => onCltChange({ daycareAllowance })}
                     />
@@ -259,7 +255,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-violet-50 dark:bg-violet-950/60"
                       label="Auxílio lentes de óculos"
                       description="Valor semestral diluído/mês"
-                      categoryBadge="Economia"
                       toggle={clt.glassesAllowance}
                       onToggleChange={(glassesAllowance) => onCltChange({ glassesAllowance })}
                       suffix={`(${formatBRL(clt.glassesAllowance.amount / 6)}/mês)`}
@@ -270,7 +265,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-slate-100 dark:bg-slate-800"
                       label="Vale-transporte"
                       description="Economia mensal estimada"
-                      categoryBadge="Economia"
                       toggle={clt.transportAllowance}
                       onToggleChange={(transportAllowance) => onCltChange({ transportAllowance })}
                     />
@@ -280,7 +274,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-emerald-50 dark:bg-emerald-950/60"
                       label="Auxílio home office"
                       description="Pago diretamente em dinheiro"
-                      categoryBadge="Dinheiro"
                       toggle={clt.homeOfficeAllowance}
                       onToggleChange={(homeOfficeAllowance) => onCltChange({ homeOfficeAllowance })}
                     />
@@ -290,7 +283,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-emerald-50 dark:bg-emerald-950/60"
                       label="Auxílio internet"
                       description="Pago diretamente em dinheiro"
-                      categoryBadge="Dinheiro"
                       toggle={clt.internetAllowance}
                       onToggleChange={(internetAllowance) => onCltChange({ internetAllowance })}
                     />
@@ -300,7 +292,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-violet-50 dark:bg-violet-950/60"
                       label="Auxílio educação"
                       description="Economia mensal estimada"
-                      categoryBadge="Economia"
                       toggle={clt.educationAllowance}
                       onToggleChange={(educationAllowance) => onCltChange({ educationAllowance })}
                     />
@@ -310,7 +301,6 @@ export function BenefitsConfigCard({
                       iconBg="bg-emerald-50 dark:bg-emerald-950/60"
                       label="Outros benefícios mensais"
                       description="Parcelas fixas em dinheiro"
-                      categoryBadge="Dinheiro"
                       toggle={clt.otherMonthlyCash}
                       onToggleChange={(otherMonthlyCash) => onCltChange({ otherMonthlyCash })}
                     />

@@ -427,18 +427,18 @@ export function EquivalenciaApp() {
               />
 
               <PayslipCard monthly={monthly} />
-
-              <ChartsSection
-                state={state}
-                monthly={monthly}
-                breakEven={breakEven}
-                isDark={theme === 'dark'}
-              />
             </div>
           </div>
 
           {/* Seções de largura total abaixo */}
           <div className="mt-5 space-y-4">
+            <ChartsSection
+              state={state}
+              monthly={monthly}
+              breakEven={breakEven}
+              isDark={theme === 'dark'}
+            />
+
             <ScenarioTableCard
               rows={scenarioRows}
               selectedNet={monthly.payslip.netSalary}
