@@ -73,6 +73,7 @@ export function EquivalenciaApp() {
           setState({
             ...DEFAULT_STATE,
             ...parsed,
+            comparisonBasis: parsed.comparisonBasis ?? 'total',
             commissioned: {
               ...DEFAULT_STATE.commissioned,
               ...(parsed.commissioned ?? {}),
@@ -80,6 +81,8 @@ export function EquivalenciaApp() {
             clt: {
               ...DEFAULT_STATE.clt,
               ...(parsed.clt ?? {}),
+              // FGTS é obrigatório por lei em CLT — nunca restaura desligado
+              fgts: { enabled: true },
             },
           });
         }
@@ -380,12 +383,16 @@ export function EquivalenciaApp() {
               <div className="lg:hidden">
                 <EquivalenceHeroCard
                   periodView={state.periodView}
+                  comparisonBasis={state.comparisonBasis}
                   monthly={monthly}
                   annual={annual}
                   copied={copied}
                   shared={shared}
                   onPeriodChange={(periodView) =>
                     setState((prev) => ({ ...prev, periodView }))
+                  }
+                  onComparisonBasisChange={(comparisonBasis) =>
+                    setState((prev) => ({ ...prev, comparisonBasis }))
                   }
                   onCopySummary={handleCopySummary}
                   onShareLink={handleShareLink}
@@ -407,12 +414,16 @@ export function EquivalenciaApp() {
               <div ref={heroSentinelRef} className="hidden lg:block">
                 <EquivalenceHeroCard
                   periodView={state.periodView}
+                  comparisonBasis={state.comparisonBasis}
                   monthly={monthly}
                   annual={annual}
                   copied={copied}
                   shared={shared}
                   onPeriodChange={(periodView) =>
                     setState((prev) => ({ ...prev, periodView }))
+                  }
+                  onComparisonBasisChange={(comparisonBasis) =>
+                    setState((prev) => ({ ...prev, comparisonBasis }))
                   }
                   onCopySummary={handleCopySummary}
                   onShareLink={handleShareLink}

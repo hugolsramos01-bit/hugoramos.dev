@@ -158,17 +158,17 @@ export function BenefitsConfigCard({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Benefícios principais CLT */}
+      {/* O que o contrato paga */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <div>
-              <CardTitle>Benefícios CLT (TI)</CardTitle>
+              <CardTitle>O que o contrato paga</CardTitle>
               <CardDescription>
-                Estimativas da CCT TI-PE 2026/2027 (Ibrowse / ATI-PE) — ainda não confirmadas em contracheque.
+                Valores da CCT TI-PE 2026/2027 (Ibrowse / ATI-PE) — editáveis para ajustar ao contracheque.
               </CardDescription>
             </div>
-            <InfoTooltip content="Os valores de VA/VR (R$ 924) e auxílio-saúde (R$ 259) são premissas baseadas na Convenção Coletiva de Trabalho de TI de Pernambuco 2026/2027." />
+            <InfoTooltip content="Separe o que o contrato prevê (aqui) de como você quer comparar na direita (Só na conta | + Benefícios | Pacote total)." />
           </div>
         </CardHeader>
         <CardContent className="divide-y divide-slate-100 pt-0 dark:divide-slate-800/80">
@@ -177,7 +177,7 @@ export function BenefitsConfigCard({
             iconBg="bg-amber-50 dark:bg-amber-950/60"
             label="VA / VR"
             description="22 vales × R$ 42,00 (uso restrito)"
-            categoryBadge="Restrito"
+            categoryBadge="CCT"
             sourceUrl={CCT_METADATA_2026.pageUrl}
             sourceLabel="CCT 2026"
             toggle={clt.mealAllowance}
@@ -188,15 +188,15 @@ export function BenefitsConfigCard({
             icon={<HeartPulse className="h-4 w-4 text-violet-600 dark:text-violet-400" />}
             iconBg="bg-violet-50 dark:bg-violet-950/60"
             label="Auxílio-saúde"
-            description="Subsídio / economia estimada"
-            categoryBadge="Economia"
+            description="Só conta se gerar economia real no seu bolso"
+            categoryBadge="Opcional"
             sourceUrl={CCT_METADATA_2026.pdfUrl}
             sourceLabel="CCT PDF"
             toggle={clt.healthAllowance}
             onToggleChange={(healthAllowance) => onCltChange({ healthAllowance })}
           />
 
-          {/* FGTS automático */}
+          {/* FGTS obrigatório por lei — sempre calculado, sem toggle liga/desliga */}
           <div className="flex items-center justify-between gap-3 py-2.5">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60">
@@ -208,7 +208,7 @@ export function BenefitsConfigCard({
                     FGTS (8% do bruto)
                   </span>
                   <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
-                    Patrimônio
+                    Lei • fixo
                   </span>
                   <a
                     href={OFFICIAL_URLS.leiFgts}
@@ -221,20 +221,18 @@ export function BenefitsConfigCard({
                   </a>
                 </div>
                 <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-                  Depósito do empregador — não disponível no mês
+                  Depósito obrigatório do empregador (patrimônio acumulado)
                 </p>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2.5">
-              <span className="w-24 text-right font-mono text-xs font-semibold text-blue-700 tabular-nums dark:text-blue-400">
-                {formatBRL(clt.fgts.enabled ? fgtsMonthly : 0)}
-              </span>
-              <Switch
-                checked={clt.fgts.enabled}
-                onCheckedChange={(enabled) => onCltChange({ fgts: { enabled } })}
-                aria-label="Considerar FGTS na equivalência"
-              />
+            <div className="shrink-0 text-right">
+              <div className="font-mono text-xs font-semibold text-blue-700 tabular-nums dark:text-blue-400">
+                +{formatBRL(fgtsMonthly)}
+              </div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">
+                /mês
+              </div>
             </div>
           </div>
 

@@ -1,5 +1,6 @@
 export type SalaryMode = 'net' | 'gross';
 export type PeriodView = 'monthly' | 'annual';
+export type ComparisonBasis = 'cash' | 'expanded' | 'total';
 export type ThemeMode = 'light' | 'dark';
 
 export interface BenefitToggle {
@@ -46,6 +47,7 @@ export interface SimulatorState {
   salaryMode: SalaryMode;
   salaryValue: number; // Líquido ou bruto dependendo de salaryMode
   periodView: PeriodView;
+  comparisonBasis: ComparisonBasis;
   commissioned: CommissionedConfig;
   clt: CltBenefitsConfig;
 }
@@ -202,6 +204,7 @@ export const DEFAULT_STATE: SimulatorState = {
   salaryMode: 'net',
   salaryValue: 5350,
   periodView: 'monthly',
+  comparisonBasis: 'total',
   commissioned: {
     netSalary: 6753,
     mealAllowance: 0,
