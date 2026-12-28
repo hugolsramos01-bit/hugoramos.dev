@@ -216,11 +216,10 @@ export function EquivalenciaApp() {
     URL.revokeObjectURL(url);
   };
 
-  const handleSimulateNet = (netValue: number) => {
+  const handleSimulateTarget = (netValue: number, grossValue: number) => {
     setState((prev) => ({
       ...prev,
-      salaryMode: 'net',
-      salaryValue: netValue,
+      salaryValue: prev.salaryMode === 'gross' ? grossValue : netValue,
     }));
   };
 
@@ -423,7 +422,7 @@ export function EquivalenciaApp() {
                 breakEven={breakEven}
                 targetPlus10={targetPlus10}
                 targetPlus20={targetPlus20}
-                onSimulateNet={handleSimulateNet}
+                onSimulateTarget={handleSimulateTarget}
               />
 
               <PayslipCard monthly={monthly} />

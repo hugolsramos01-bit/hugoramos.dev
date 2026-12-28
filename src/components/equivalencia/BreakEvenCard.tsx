@@ -9,14 +9,14 @@ interface BreakEvenCardProps {
   breakEven: BreakEvenResult;
   targetPlus10: { netNeeded: number; grossNeeded: number };
   targetPlus20: { netNeeded: number; grossNeeded: number };
-  onSimulateNet: (netValue: number) => void;
+  onSimulateTarget: (netValue: number, grossValue: number) => void;
 }
 
 export function BreakEvenCard({
   breakEven,
   targetPlus10,
   targetPlus20,
-  onSimulateNet,
+  onSimulateTarget,
 }: BreakEvenCardProps) {
   const [goal, setGoal] = React.useState<'0' | '10' | '20'>('0');
 
@@ -40,7 +40,7 @@ export function BreakEvenCard({
 
           <button
             type="button"
-            onClick={() => onSimulateNet(activeTarget.net)}
+            onClick={() => onSimulateTarget(activeTarget.net, activeTarget.gross)}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:bg-emerald-600 dark:hover:bg-emerald-500"
           >
             Simular {goal === '0' ? 'empate' : `+${goal}%`}
@@ -70,13 +70,13 @@ export function BreakEvenCard({
                   type="button"
                   onClick={() => {
                     setGoal(item.id);
-                    const val =
+                    const target =
                       item.id === '10'
-                        ? targetPlus10.netNeeded
+                        ? { net: targetPlus10.netNeeded, gross: targetPlus10.grossNeeded }
                         : item.id === '20'
-                          ? targetPlus20.netNeeded
-                          : breakEven.netNeededTotal;
-                    onSimulateNet(val);
+                          ? { net: targetPlus20.netNeeded, gross: targetPlus20.grossNeeded }
+                          : { net: breakEven.netNeededTotal, gross: breakEven.grossNeededTotal };
+                    onSimulateTarget(target.net, target.gross);
                   }}
                   className={cn(
                     'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
