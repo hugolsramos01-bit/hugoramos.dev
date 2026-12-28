@@ -8,25 +8,25 @@ const projects = (await getCollection('projects', ({ data }) => data.public && d
 
 const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
-  .slice(0, 2);
+  .slice(0, 3);
 
-const description = 'Hugo Ramos é profissional de Engenharia de Dados e Engenharia de Software em Recife, com atuação em Python, PostgreSQL, FastAPI, APIs, automação e sistemas orientados a dados.';
+const description = 'Hugo Ramos é desenvolvedor e engenheiro de dados e software em Recife, Pernambuco — criador da WebCod, construindo plataformas SaaS multi-tenant, APIs, pipelines, ferramentas de BI e servidores MCP.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   '@id': 'https://hugoramos.dev/#profile-page',
   url: 'https://hugoramos.dev/',
-  name: 'Hugo Ramos — Engenharia de Dados e Software',
+  name: 'Hugo Ramos — Engenheiro de Dados e Software',
   description,
   mainEntity: {
     '@type': 'Person',
     '@id': 'https://hugoramos.dev/#person',
     name: 'Hugo Ramos',
-    alternateName: 'Hugo Leonardo dos Santos Ramos',
+    alternateName: ['Hugo Leonardo dos Santos Ramos', 'Hugo Ramos Dev'],
     url: 'https://hugoramos.dev/',
-    jobTitle: 'Data & Software Engineer',
-    description: 'Profissional de Engenharia de Dados e Engenharia de Software com atuação em sistemas orientados a dados, APIs, automação e analytics.',
+    jobTitle: 'Desenvolvedor e Engenheiro de Dados e Software (Data & Software Engineer)',
+    description: 'Desenvolvedor de software e engenheiro de dados em Recife, Pernambuco, com atuação em plataformas SaaS multi-tenant, pipelines, APIs, BI e ferramentas MCP.',
     homeLocation: {
       '@type': 'Place',
       name: 'Recife, Pernambuco, Brasil',
@@ -34,6 +34,8 @@ const jsonLd = {
     sameAs: [
       'https://www.linkedin.com/in/hugo-sramos/',
       'https://github.com/hugolsramos01-bit',
+      'https://www.webcod.com.br',
+      'https://www.npmjs.com/~hugolsramos01-bit',
     ],
     knowsAbout: [
       'Data Engineering',
@@ -41,45 +43,67 @@ const jsonLd = {
       'Python',
       'PostgreSQL',
       'FastAPI',
+      'TypeScript',
+      'Next.js',
+      'React',
+      'Docker',
+      'Power BI',
+      'ECharts',
       'REST APIs',
       'ETL',
-      'Automation',
+      'OAuth 2.1',
+      'Playwright',
       'Model Context Protocol',
+      'MCP Apps',
     ],
   },
 };
 ---
 
 <BaseLayout
-  title="Hugo Ramos — Engenharia de Dados e Software"
+  title="Hugo Ramos — Engenheiro de Dados e Software"
   description={description}
   jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">Recife, Pernambuco · Data & Software Engineering</p>
+        <p class="eyebrow">Recife, Pernambuco · Software Developer &amp; Data Engineer</p>
         <h1>Hugo Ramos<span>dados que viram sistemas.</span></h1>
         <p class="hero-copy">
-          Atuo na interseção entre Engenharia de Dados e Engenharia de Software, construindo pipelines,
-          APIs, aplicações e ferramentas que colocam dados em uso.
+          Desenvolvedor e engenheiro de dados e software. Construo plataformas SaaS multi-tenant, pipelines de dados, APIs, ferramentas de BI e sistemas operáveis por IA — da modelagem em PostgreSQL até o produto em produção.
         </p>
         <div class="hero-meta" aria-label="Tecnologias principais">
-          <span>Python</span><span>PostgreSQL</span><span>FastAPI</span><span>React</span><span>TypeScript</span>
+          <span>Python</span>
+          <span>PostgreSQL</span>
+          <span>FastAPI</span>
+          <span>TypeScript</span>
+          <span>Next.js</span>
+          <span>Docker</span>
+          <span>MCP</span>
         </div>
         <div class="actions">
-          <a class="button primary" href="/projetos">Ver projetos</a>
-          <a class="button secondary" href="/sobre">Sobre mim</a>
+          <a class="button primary" href="/projetos/">Ver projetos</a>
+          <a class="button secondary" href="https://www.webcod.com.br" rel="external">Conhecer a WebCod ↗</a>
         </div>
       </div>
       <aside class="hero-aside" aria-label="Ficha técnica">
         <div class="hero-aside-topline"><span>PROFILE / 2026</span><span class="status-dot"></span></div>
         <dl>
-          <div><dt>Atuação atual</dt><dd>Engenharia de Dados + Software</dd></div>
-          <div><dt>Localização</dt><dd>Recife, Pernambuco</dd></div>
-          <div><dt>Foco</dt><dd>Data Platforms · APIs · Automation · AI Tooling</dd></div>
+          <div>
+            <dt>Atuação</dt>
+            <dd>Engenharia de Dados + Software</dd>
+          </div>
+          <div>
+            <dt>Produto próprio</dt>
+            <dd><a href="https://www.webcod.com.br" rel="external">WebCod — SaaS &amp; MCP</a></dd>
+          </div>
+          <div>
+            <dt>Foco</dt>
+            <dd>SaaS · Data Platforms · BI · AI Tooling</dd>
+          </div>
         </dl>
-        <div class="hero-aside-footer"><span>01</span><span>systems / data / context</span></div>
+        <div class="hero-aside-footer"><span>01</span><span>systems / data / ai</span></div>
       </aside>
     </div>
   </section>
@@ -101,26 +125,33 @@ const jsonLd = {
           />
         ))}
       </div>
+      <div class="actions">
+        <a class="button secondary" href="/projetos/">Todos os projetos</a>
+      </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-header home-section-header">
         <h2>Como eu trabalho</h2><span class="section-number">02</span>
       </div>
-      <div class="stack-grid">
+      <div class="stack-grid stack-grid-4">
         <div class="stack-block">
           <h3>Dados</h3>
-          <p>ETL/ELT, integração de APIs, histórico, qualidade, modelagem e PostgreSQL.</p>
+          <p>ETL/ELT, integração de APIs, histórico, snapshots, modelagem dimensional e PostgreSQL.</p>
         </div>
         <div class="stack-block">
-          <h3>Software</h3>
-          <p>FastAPI, Node.js, React, TypeScript, APIs REST, autenticação, testes e arquitetura.</p>
+          <h3>Software &amp; SaaS</h3>
+          <p>FastAPI, Next.js, React, TypeScript, Node.js, APIs multi-tenant, Docker e CI/CD.</p>
         </div>
         <div class="stack-block">
-          <h3>Operação</h3>
-          <p>Git, CI/CD, observabilidade, documentação técnica, auditoria e rastreabilidade.</p>
+          <h3>AI Tooling &amp; MCP</h3>
+          <p>Servidores Model Context Protocol, OAuth 2.1, widgets MCP Apps e sandbox com Playwright.</p>
+        </div>
+        <div class="stack-block">
+          <h3>Analytics &amp; BI</h3>
+          <p>Power BI, custom visuals ECharts, auditoria, rastreabilidade e indicadores operacionais.</p>
         </div>
       </div>
     </div>
@@ -133,7 +164,7 @@ const jsonLd = {
       </div>
       <div class="article-list">
         {articles.map((article) => (
-          <a class="article-row" href={`/artigos/${article.id}`}>
+          <a class="article-row" href={`/artigos/${article.id}/`}>
             <time datetime={article.data.publishedAt.toISOString()}>
               {article.data.publishedAt.toLocaleDateString('pt-BR', { year: 'numeric', month: 'short' })}
             </time>
@@ -146,7 +177,7 @@ const jsonLd = {
         ))}
       </div>
       <div class="article-list-more">
-        <a href="/artigos">Ver todos os artigos →</a>
+        <a href="/artigos/">Ver todos os artigos →</a>
       </div>
     </div>
   </section>

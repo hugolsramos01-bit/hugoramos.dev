@@ -1,6 +1,6 @@
 # hugoramos.dev
 
-Site profissional de Hugo Ramos, desenvolvido em Astro e publicado como site estático.
+Site profissional de **[Hugo Ramos](https://hugoramos.dev/)**, desenvolvedor de software e engenheiro de dados em Recife, Pernambuco — desenvolvido em Astro e publicado como site estático.
 
 ## Objetivo
 
@@ -38,4 +38,4 @@ O site é gerado de forma estática, sem banco de dados ou backend em runtime.
 
 Pushes para `main` executam `.github/workflows/deploy-pages.yml`, geram o site em `dist/` e publicam no GitHub Pages.
 
-Domínio canônico: `https://hugoramos.dev`.
+Domínio canônico: [https://hugoramos.dev/](https://hugoramos.dev/)

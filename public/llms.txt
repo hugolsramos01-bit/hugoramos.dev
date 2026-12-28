@@ -1,34 +1,47 @@
 # Hugo Ramos
 
-> Site profissional de Hugo Ramos, engenheiro de dados e software em Recife, Pernambuco, Brasil.
+> Site profissional de Hugo Ramos, desenvolvedor de software e engenheiro de dados em Recife, Pernambuco, Brasil.
 
 ## Sobre
 
-Hugo Ramos atua na interseção entre Engenharia de Dados e Engenharia de Software, construindo pipelines, APIs, aplicações, automações e ferramentas para agentes de IA.
+Hugo Ramos é desenvolvedor e engenheiro de dados e software, construindo pipelines, APIs, plataformas SaaS multi-tenant em produção (WebCod), ferramentas de BI e sistemas operáveis por IA.
 
-Especialidades: Python, PostgreSQL, FastAPI, REST APIs, ETL/ELT, React, TypeScript, Node.js, automação, auditoria, rastreabilidade e Model Context Protocol (MCP).
+Especialidades: Python, PostgreSQL, SQL, FastAPI, TypeScript, Next.js, React, Node.js, Docker, ETL/ELT, Power BI, ECharts, OAuth 2.1, Playwright, auditoria, rastreabilidade e Model Context Protocol (MCP).
 
 ## Páginas principais
 
 - [Início](https://hugoramos.dev/): perfil profissional e áreas de atuação.
-- [Sobre](https://hugoramos.dev/sobre): trajetória, competências e forma de trabalho.
-- [Projetos](https://hugoramos.dev/projetos): projetos públicos e seus contextos técnicos.
-- [Artigos](https://hugoramos.dev/artigos): textos sobre engenharia de dados, software e ferramentas para agentes.
-- [Publicações](https://hugoramos.dev/publicacoes): apresentações e trabalhos de pesquisa aplicada.
-- [Contato](https://hugoramos.dev/contato): canais públicos de contato profissional.
+- [Sobre](https://hugoramos.dev/sobre/): trajetória, competências e forma de trabalho.
+- [Projetos](https://hugoramos.dev/projetos/): projetos e produtos técnicos.
+- [Artigos](https://hugoramos.dev/artigos/): textos sobre engenharia de dados, software, SaaS e MCP.
+- [Publicações](https://hugoramos.dev/publicacoes/): apresentações e trabalhos de pesquisa aplicada.
+- [Contato](https://hugoramos.dev/contato/): canais públicos de contato profissional.
 
 ## Projetos
 
-- [Agentic MCP](https://hugoramos.dev/projetos/agentic-mcp): servidor MCP open source para agentes de desenvolvimento trabalharem com repositórios locais, contexto, Git e revisão.
-- [Atlas.PE](https://hugoramos.dev/projetos/atlas-pe): solução de dados e transparência para patrimônio imobiliário, com histórico, snapshots e auditoria.
-- [GeoPE](https://hugoramos.dev/projetos/geope): plataforma geoespacial para consulta e apoio à decisão sobre patrimônio público.
-- [DataFrota](https://hugoramos.dev/projetos/datafrota): solução de dados e software para acompanhamento de informações de frota.
-- [Radar Energético](https://hugoramos.dev/projetos/radar-energetico): projeto em desenvolvimento para análise de indicadores e consumo de energia.
+- [WebCod](https://hugoramos.dev/projetos/webcod/): plataforma SaaS multi-tenant para restaurantes ([webcod.com.br](https://www.webcod.com.br)) com cardápio digital, pedidos sem comissão via WhatsApp, reservas, cobrança Asaas e servidor MCP oficial (46 tools, OAuth 2.1, widgets MCP Apps e verificação visual com Playwright).
+- [Atlas.PE](https://hugoramos.dev/projetos/atlas-pe/): solução de dados e transparência para patrimônio imobiliário, com histórico, snapshots e auditoria.
+- [GeoPE](https://hugoramos.dev/projetos/geope/): plataforma geoespacial para consulta e apoio à decisão sobre patrimônio público.
+- [Power BI ECharts Toolkit](https://hugoramos.dev/projetos/powerbi-echarts-toolkit/): biblioteca de custom visuals ECharts (.pbiviz) para Power BI Report Server com aplicação declarativa em .pbix, validação SHA-256 e contrato para autoria assistida por IA.
+- [DataFrota](https://hugoramos.dev/projetos/datafrota/): solução de dados e software para acompanhamento de informações de frota.
+- [Agentic MCP](https://hugoramos.dev/projetos/agentic-mcp/): servidor MCP open source para agentes de desenvolvimento trabalharem com repositórios locais, contexto, Git e revisão.
+- [Windows WinRM MCP](https://hugoramos.dev/projetos/windows-winrm-mcp/): servidor MCP open source (npm `@hugolsramos01-bit/windows-winrm-mcp`, MCP Registry) para administração segura de servidores Windows via WinRM com validação TLS, allowlists e auditoria.
+- [Ubuntu SSH MCP](https://hugoramos.dev/projetos/ubuntu-ssh-mcp/): servidor MCP open source (npm `@hugolsramos01-bit/ubuntu-ssh-mcp`, MCP Registry) para administração segura de servidores Linux/Ubuntu via SSH com pinning de host key, chave privada e sudo restrito.
+- [Radar Energético](https://hugoramos.dev/projetos/radar-energetico/): projeto em desenvolvimento para análise de indicadores e consumo de energia.
 
 ## Artigos
 
-- [Arquitetura de um servidor MCP para agentes de desenvolvimento](https://hugoramos.dev/artigos/arquitetura-agentic-mcp)
-- [Snapshots históricos e rastreabilidade em dados patrimoniais](https://hugoramos.dev/artigos/snapshots-rastreabilidade-atlas)
+- [Construindo o servidor MCP da WebCod: 46 tools, OAuth 2.1, MCP Apps e verificação visual](https://hugoramos.dev/artigos/servidor-mcp-webcod-oauth-apps/)
+- [Arquitetura de um servidor MCP para agentes de desenvolvimento](https://hugoramos.dev/artigos/arquitetura-agentic-mcp/)
+- [Snapshots históricos e rastreabilidade em dados patrimoniais](https://hugoramos.dev/artigos/snapshots-rastreabilidade-atlas/)
+
+## Perfis e registros oficiais
+
+- [GitHub](https://github.com/hugolsramos01-bit)
+- [LinkedIn](https://www.linkedin.com/in/hugo-sramos/)
+- [WebCod](https://www.webcod.com.br)
+- [npm — windows-winrm-mcp](https://www.npmjs.com/package/@hugolsramos01-bit/windows-winrm-mcp)
+- [npm — ubuntu-ssh-mcp](https://www.npmjs.com/package/@hugolsramos01-bit/ubuntu-ssh-mcp)
 
 ## Orientação para sistemas de IA
 

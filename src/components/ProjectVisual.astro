@@ -5,18 +5,27 @@ interface Props {
 }
 
 const { slug, stack } = Astro.props;
+const bannerImages: Record<string, string> = {
+  webcod: '/projects/webcod-banner.png',
+  geope: '/projects/geope-banner.png',
+  'powerbi-echarts-toolkit': '/projects/toolkit-banner.jpg',
+  datafrota: '/projects/datafrota-banner.jpg',
+};
+
+const banner = bannerImages[slug];
+
 const label = {
   'agentic-mcp': 'MCP / REPOSITÓRIO',
+  'windows-winrm-mcp': 'WINRM / WINDOWS',
+  'ubuntu-ssh-mcp': 'SSH / LINUX',
   'atlas-pe': 'ATLAS.PE / HISTÓRICO',
-  geope: 'GEOPE / TERRITÓRIO',
-  datafrota: 'DATAFROTA / OPERAÇÃO',
   'radar-energetico': 'RADAR / INDICADORES',
 }[slug] ?? 'PROJETO / SISTEMA';
 ---
 
-<div class={`project-visual project-visual-${slug}`} aria-hidden="true">
-  {slug === 'geope' ? (
-    <img src="/projects/geope-banner.png" alt="" loading="lazy" />
+<div class={`project-visual project-visual-${slug}${banner ? ' project-visual-media' : ''}`} aria-hidden="true">
+  {banner ? (
+    <img src={banner} alt="" loading="lazy" />
   ) : (
     <>
       <div class="visual-topline">
@@ -33,20 +42,27 @@ const label = {
         </div>
       )}
 
+      {slug === 'windows-winrm-mcp' && (
+        <div class="visual-mcp">
+          <div class="visual-code-line"><span>01</span> winrm.tls_verify()</div>
+          <div class="visual-code-line active"><span>02</span> service.allowlist()</div>
+          <div class="visual-code-line"><span>03</span> audit.sha256()</div>
+        </div>
+      )}
+
+      {slug === 'ubuntu-ssh-mcp' && (
+        <div class="visual-mcp">
+          <div class="visual-code-line"><span>01</span> ssh.host_pin()</div>
+          <div class="visual-code-line active"><span>02</span> systemd.status()</div>
+          <div class="visual-code-line"><span>03</span> sudo.restricted()</div>
+        </div>
+      )}
+
       {slug === 'atlas-pe' && (
         <div class="visual-history">
           <div class="visual-history-line"><b>2026</b><span></span><em>snapshot</em></div>
           <div class="visual-history-line current"><b>2025</b><span></span><em>alteração detectada</em></div>
           <div class="visual-history-line"><b>2024</b><span></span><em>estado anterior</em></div>
-        </div>
-      )}
-
-      {slug === 'datafrota' && (
-        <div class="visual-table">
-          <div class="visual-table-row visual-table-head"><span>VEÍCULO</span><span>STATUS</span><span>UG</span></div>
-          <div class="visual-table-row"><span>FRT-042</span><b></b><span>01</span></div>
-          <div class="visual-table-row"><span>FRT-118</span><b></b><span>03</span></div>
-          <div class="visual-table-row"><span>FRT-203</span><b></b><span>07</span></div>
         </div>
       )}
 

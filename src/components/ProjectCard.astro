@@ -13,7 +13,7 @@ import ProjectVisual from './ProjectVisual.astro';
 const { index, title, summary, slug, status, stack } = Astro.props;
 ---
 
-<a class="project-card" href={`/projetos/${slug}`}>
+<a class="project-card" href={`/projetos/${slug}/`}>
   <ProjectVisual slug={slug} stack={stack} />
   <div class="project-card-copy">
     <div class="project-index">{index}{status ? ` · ${status}` : ''}</div>

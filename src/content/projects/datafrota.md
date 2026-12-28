@@ -1,7 +1,7 @@
 ---
 title: "DataFrota"
 summary: "Ecossistema de dados e aplicação analítica para consolidar informações de abastecimento, veículos, manutenção e auditoria de frota."
-order: 4
+order: 5
 status: "Projeto institucional · uso interno"
 period: "2026 — atual"
 role: "Engenharia de dados e software"

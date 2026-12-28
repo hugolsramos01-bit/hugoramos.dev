@@ -17,6 +17,12 @@ Allow: /
 User-agent: Claude-User
 Allow: /
 
+User-agent: Bravebot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
 User-agent: Google-Extended
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
