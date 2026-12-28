@@ -89,11 +89,8 @@ export function SalarySliderCard({
               <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                 Quanto você ganharia em TI?
               </h2>
-              <InfoTooltip content="Movimente o controle ou digite um valor exato. Ao alternar entre Líquido e Bruto, o motor converte mantendo a mesma remuneração econômica." />
+              <InfoTooltip content="Ao alternar entre Líquido e Bruto, o motor converte mantendo a mesma remuneração econômica." />
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Ajuste em tempo real com regras tributárias de 2026
-            </p>
           </div>
 
           <div

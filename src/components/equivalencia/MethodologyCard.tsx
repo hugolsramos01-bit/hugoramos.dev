@@ -40,9 +40,6 @@ export function MethodologyCard() {
                   TCE-PE 006/2023
                 </span>
               </div>
-              <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Clique para consultar cláusulas, tabelas progressivas, Lei nº 15.270/2025 e links oficiais
-              </div>
             </div>
           </div>
           <ChevronDown

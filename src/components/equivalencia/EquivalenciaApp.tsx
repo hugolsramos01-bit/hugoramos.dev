@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { MotionConfig } from 'framer-motion';
-import { Calculator, Moon, RotateCcw, Sparkles, Sun } from 'lucide-react';
+import { Calculator, Moon, RotateCcw, Sun } from 'lucide-react';
 import {
-  buildContextualInsights,
   buildScenarioRows,
   calculateAnnualEquivalent,
   calculateBreakEven,
@@ -144,17 +143,6 @@ export function EquivalenciaApp() {
   const scenarioRows = React.useMemo(
     () => buildScenarioRows(state, SCENARIO_NET_VALUES),
     [state],
-  );
-  const insights = React.useMemo(
-    () =>
-      buildContextualInsights(
-        monthly,
-        annual,
-        breakEven,
-        formatBRL,
-        state.periodView,
-      ),
-    [monthly, annual, breakEven, state.periodView],
   );
 
   const handleModeChange = (nextMode: SalaryMode) => {
@@ -429,24 +417,6 @@ export function EquivalenciaApp() {
                   onShareLink={handleShareLink}
                   onExportCsv={handleExportCsv}
                 />
-              </div>
-
-              {/* Insights determinísticos (exatamente 4 itens — grid 2x2 limpo) */}
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800/80 dark:bg-slate-900/90">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                  Resumo contextual ({state.periodView === 'annual' ? 'anual' : 'mensal'})
-                </div>
-                <ul className="grid grid-cols-1 gap-1.5 text-xs leading-relaxed text-slate-600 sm:grid-cols-2 dark:text-slate-300">
-                  {insights.map((text, idx) => (
-                    <li
-                      key={idx}
-                      className="rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-slate-800/50"
-                    >
-                      {text}
-                    </li>
-                  ))}
-                </ul>
               </div>
 
               <BreakEvenCard

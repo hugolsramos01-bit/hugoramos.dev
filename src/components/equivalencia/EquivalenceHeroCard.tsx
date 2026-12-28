@@ -3,7 +3,6 @@ import {
   Check,
   Copy,
   Download,
-  Info,
   Minus,
   Share2,
   TrendingDown,
@@ -284,73 +283,38 @@ export function EquivalenceHeroCard({
           </div>
         </div>
 
-        {/* Nota factual de composição (sem alarme exagerado) */}
-        {!isAnnual &&
-          comparisonBasis === 'total' &&
-          monthly.winner === 'clt' &&
-          cashFlowDiff < -1 && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/30 dark:text-slate-300">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-              <span>
-                No pacote mensal, você soma{' '}
-                <strong className="font-mono text-slate-800 tabular-nums dark:text-slate-100">
-                  +{formatBRL(monthly.benefits.totalWithoutFgts)}
-                </strong>{' '}
-                em benefícios e{' '}
-                <strong className="font-mono text-blue-700 tabular-nums dark:text-blue-400">
-                  +{formatBRL(monthly.payslip.fgtsMonthly)}
-                </strong>{' '}
-                de FGTS — superando o comissionado em{' '}
-                <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
-                  {formatSignedBRL(monthly.diffTotal)}
-                </strong>
-                , mesmo com {formatBRL(Math.abs(cashFlowDiff))} a menos livres no boleto mensal.
-              </span>
-            </div>
-          )}
-
         {isAnnual && annual.commissioned.isEstimate && (
           <p className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
-            Projeção anual estimada (13º/férias do comissionado sem valor exato informado nos controles).
+            Projeção anual estimada (13º/férias do comissionado sem valor exato informado).
           </p>
         )}
 
         {/* Ações rápidas */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800/80">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            {winner === 'clt'
-              ? 'TI CLT vence nesse critério.'
-              : winner === 'commissioned'
-                ? 'Cargo comissionado vence nesse critério.'
-                : 'Empate exato nesse critério.'}
-          </span>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onCopySummary}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copiado' : 'Copiar resumo'}
-            </button>
-            <button
-              type="button"
-              onClick={onShareLink}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              {shared ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
-              {shared ? 'Link copiado' : 'Compartilhar'}
-            </button>
-            <button
-              type="button"
-              onClick={onExportCsv}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              <Download className="h-3.5 w-3.5" />
-              CSV
-            </button>
-          </div>
+        <div className="mt-3.5 flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 pt-3 dark:border-slate-800/80">
+          <button
+            type="button"
+            onClick={onCopySummary}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? 'Copiado' : 'Copiar resumo'}
+          </button>
+          <button
+            type="button"
+            onClick={onShareLink}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            {shared ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
+            {shared ? 'Link copiado' : 'Compartilhar'}
+          </button>
+          <button
+            type="button"
+            onClick={onExportCsv}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Download className="h-3.5 w-3.5" />
+            CSV
+          </button>
         </div>
       </CardContent>
     </Card>

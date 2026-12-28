@@ -3,7 +3,7 @@ import { Target, ArrowRight, Handshake } from 'lucide-react';
 import { formatBRL } from '../../lib/equivalencia/format';
 import type { BreakEvenResult } from '../../lib/equivalencia/types';
 import { cn } from '../../lib/equivalencia/utils';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 
 interface BreakEvenCardProps {
   breakEven: BreakEvenResult;
@@ -29,18 +29,13 @@ export function BreakEvenCard({
 
   return (
     <Card className="border-emerald-200/70 bg-gradient-to-br from-emerald-50/40 to-white dark:border-emerald-900/50 dark:from-emerald-950/20 dark:to-slate-900/90">
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <CardHeader className="pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950/80">
               <Target className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
             </div>
-            <div>
-              <CardTitle>Quanto preciso ganhar em TI para empatar?</CardTitle>
-              <CardDescription>
-                Calculado via busca binária considerando os benefícios habilitados
-              </CardDescription>
-            </div>
+            <CardTitle>Quanto preciso ganhar em TI para empatar?</CardTitle>
           </div>
 
           <button
@@ -48,19 +43,19 @@ export function BreakEvenCard({
             onClick={() => onSimulateNet(activeTarget.net)}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:bg-emerald-600 dark:hover:bg-emerald-500"
           >
-            Simular {goal === '0' ? 'ponto de equilíbrio' : `meta +${goal}%`}
+            Simular {goal === '0' ? 'empate' : `+${goal}%`}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-3 pt-0">
-        {/* Metas de negociação (+0%, +10%, +20%) */}
-        <div className="rounded-xl border border-emerald-200/70 bg-white/90 p-3 dark:border-emerald-900/50 dark:bg-slate-900/80">
+      <CardContent className="space-y-3 pt-1">
+        {/* Bloco principal: Meta de negociação */}
+        <div className="rounded-xl border border-emerald-200/70 bg-white/90 p-3.5 dark:border-emerald-900/50 dark:bg-slate-900/80">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
               <Handshake className="h-3.5 w-3.5" />
-              Meta de negociação (contraproposta)
+              Meta de negociação
             </div>
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-slate-700 dark:bg-slate-800">
               {(
@@ -96,76 +91,53 @@ export function BreakEvenCard({
             </div>
           </div>
 
-          <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Para {activeTarget.label}, peça{' '}
             <strong className="font-mono font-semibold text-slate-950 tabular-nums dark:text-white">
               {formatBRL(activeTarget.gross)} brutos
             </strong>{' '}
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               ({formatBRL(activeTarget.net)} líquidos em folha).
             </span>
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div className="rounded-xl border border-emerald-200/60 bg-white/90 p-3 dark:border-emerald-900/40 dark:bg-slate-900/80">
-            <div className="text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
-              Com benefícios + FGTS ativo
-            </div>
-            <div className="mt-1 font-mono text-lg font-semibold text-slate-950 tabular-nums dark:text-white">
-              {formatBRL(breakEven.netNeededTotal)}
-              <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">
-                líq.
+        {/* Lista compacta de 3 linhas (sem repetir o cenário ativo) */}
+        <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/70 bg-white/80 text-xs dark:divide-slate-800/80 dark:border-slate-800 dark:bg-slate-900/60">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2">
+            <span className="text-slate-600 dark:text-slate-300">
+              Empate sem FGTS
+            </span>
+            <span className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
+              <strong>{formatBRL(breakEven.netNeededWithoutFgts)}</strong>{' '}
+              <span className="text-[11px] text-slate-400">
+                líq. ({formatBRL(breakEven.grossNeededWithoutFgts)} bruto)
               </span>
-            </div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-              Bruto CLT: {formatBRL(breakEven.grossNeededTotal)}
-            </div>
+            </span>
           </div>
 
-          <div className="rounded-xl border border-slate-200/70 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-            <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-              Desconsiderando FGTS
-            </div>
-            <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-              {formatBRL(breakEven.netNeededWithoutFgts)}
-              <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">
-                líq.
-              </span>
-            </div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-              Bruto CLT: {formatBRL(breakEven.grossNeededWithoutFgts)}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200/70 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-            <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2">
+            <span className="text-slate-600 dark:text-slate-300">
               Somente salário + VA/VR
-            </div>
-            <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-              {formatBRL(breakEven.netNeededSalaryAndMealOnly)}
-              <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">
-                líq.
+            </span>
+            <span className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
+              <strong>{formatBRL(breakEven.netNeededSalaryAndMealOnly)}</strong>{' '}
+              <span className="text-[11px] text-slate-400">
+                líq. ({formatBRL(breakEven.grossNeededSalaryAndMealOnly)} bruto)
               </span>
-            </div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-              Bruto CLT: {formatBRL(breakEven.grossNeededSalaryAndMealOnly)}
-            </div>
+            </span>
           </div>
 
-          <div className="rounded-xl border border-slate-200/70 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-            <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-              Base anualizada (13º + férias)
-            </div>
-            <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-              {formatBRL(breakEven.annualNetNeeded)}
-              <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">
-                líq./mês
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2">
+            <span className="text-slate-600 dark:text-slate-300">
+              Empate anualizado (13º + férias)
+            </span>
+            <span className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
+              <strong>{formatBRL(breakEven.annualNetNeeded)}</strong>{' '}
+              <span className="text-[11px] text-slate-400">
+                líq./mês ({formatBRL(breakEven.annualGrossNeeded)} bruto)
               </span>
-            </div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-              Bruto CLT: {formatBRL(breakEven.annualGrossNeeded)}
-            </div>
+            </span>
           </div>
         </div>
       </CardContent>

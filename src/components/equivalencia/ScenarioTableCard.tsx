@@ -33,7 +33,7 @@ export function ScenarioTableCard({
           <div>
             <CardTitle>Tabela de cenários salariais</CardTitle>
             <CardDescription>
-              Clique em uma linha para carregar o cenário no simulador. Linha verde indica o ponto mais próximo do empate.
+              Clique em uma linha para simular.
             </CardDescription>
           </div>
         </div>

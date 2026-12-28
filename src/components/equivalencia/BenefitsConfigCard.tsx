@@ -4,7 +4,6 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
-  ExternalLink,
   Glasses,
   GraduationCap,
   HeartPulse,
@@ -17,7 +16,6 @@ import {
   Wifi,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CCT_METADATA_2026, OFFICIAL_URLS } from '../../lib/equivalencia/taxRules2026';
 import { formatBRL } from '../../lib/equivalencia/format';
 import type {
   BenefitToggle,
@@ -82,19 +80,15 @@ function BenefitRow({
   toggle,
   onToggleChange,
   suffix,
-  sourceUrl,
-  sourceLabel,
 }: {
   icon: React.ReactNode;
   iconBg: string;
   label: string;
   description: string;
-  categoryBadge: string;
+  categoryBadge?: string;
   toggle: BenefitToggle;
   onToggleChange: (next: BenefitToggle) => void;
   suffix?: string;
-  sourceUrl?: string;
-  sourceLabel?: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2.5">
@@ -107,21 +101,6 @@ function BenefitRow({
             <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
               {label}
             </span>
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-              {categoryBadge}
-            </span>
-            {sourceUrl && (
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-                title={`Consultar fonte: ${sourceLabel ?? 'documento oficial'}`}
-              >
-                {sourceLabel ?? 'Fonte'}
-                <ExternalLink className="h-2.5 w-2.5" />
-              </a>
-            )}
           </div>
           <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
             {description}
@@ -155,20 +134,18 @@ export function BenefitsConfigCard({
   onCltChange,
 }: BenefitsConfigCardProps) {
   const [advancedOpen, setAdvancedOpen] = React.useState(false);
+  const [commAnnualOpen, setCommAnnualOpen] = React.useState(false);
 
   return (
     <div className="flex flex-col gap-4">
       {/* O que o contrato paga */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <CardTitle>O que o contrato paga</CardTitle>
-              <CardDescription>
-                Valores da CCT TI-PE 2026/2027 (Ibrowse / ATI-PE) — editáveis para ajustar ao contracheque.
-              </CardDescription>
-            </div>
-            <InfoTooltip content="Separe o que o contrato prevê (aqui) de como você quer comparar na direita (Só na conta | + Benefícios | Pacote total)." />
+          <div>
+            <CardTitle>O que o contrato paga</CardTitle>
+            <CardDescription>
+              CCT TI-PE 2026/2027 • valores editáveis.
+            </CardDescription>
           </div>
         </CardHeader>
         <CardContent className="divide-y divide-slate-100 pt-0 dark:divide-slate-800/80">
@@ -176,10 +153,11 @@ export function BenefitsConfigCard({
             icon={<Utensils className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
             iconBg="bg-amber-50 dark:bg-amber-950/60"
             label="VA / VR"
-            description="22 vales × R$ 42,00 (uso restrito)"
-            categoryBadge="CCT"
-            sourceUrl={CCT_METADATA_2026.pageUrl}
-            sourceLabel="CCT 2026"
+            description={
+              Math.abs(clt.mealAllowance.amount - 924) < 0.01
+                ? '22 vales × R$ 42,00 • uso restrito'
+                : 'Uso restrito em alimentação'
+            }
             toggle={clt.mealAllowance}
             onToggleChange={(mealAllowance) => onCltChange({ mealAllowance })}
           />
@@ -189,9 +167,6 @@ export function BenefitsConfigCard({
             iconBg="bg-violet-50 dark:bg-violet-950/60"
             label="Auxílio-saúde"
             description="Só conta se gerar economia real no seu bolso"
-            categoryBadge="Opcional"
-            sourceUrl={CCT_METADATA_2026.pdfUrl}
-            sourceLabel="CCT PDF"
             toggle={clt.healthAllowance}
             onToggleChange={(healthAllowance) => onCltChange({ healthAllowance })}
           />
@@ -203,25 +178,11 @@ export function BenefitsConfigCard({
                 <Landmark className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
-                    FGTS (8% do bruto)
-                  </span>
-                  <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
-                    Lei • fixo
-                  </span>
-                  <a
-                    href={OFFICIAL_URLS.leiFgts}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-                  >
-                    Lei 8.036
-                    <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
-                </div>
+                <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                  FGTS (8% do bruto)
+                </span>
                 <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-                  Depósito obrigatório do empregador (patrimônio acumulado)
+                  Depósito obrigatório (patrimônio acumulado)
                 </p>
               </div>
             </div>
@@ -496,7 +457,7 @@ export function BenefitsConfigCard({
             <div>
               <CardTitle>Servidor público comissionado</CardTitle>
               <CardDescription>
-                Base de comparação atual (sem FGTS)
+                Sua base atual (sem FGTS).
               </CardDescription>
             </div>
           </div>
@@ -549,75 +510,114 @@ export function BenefitsConfigCard({
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800/80">
-            <div className="flex items-center gap-2">
-              <Briefcase className="h-3.5 w-3.5 text-slate-400" />
-              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                13º salário (premissa)
+          <div className="border-t border-slate-100 pt-2 dark:border-slate-800/80">
+            <button
+              type="button"
+              onClick={() => setCommAnnualOpen((prev) => !prev)}
+              aria-expanded={commAnnualOpen}
+              className="flex w-full items-center justify-between rounded-xl px-1.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Briefcase className="h-3.5 w-3.5 text-slate-400" />
+                Ajustes anuais (13º e férias)
               </span>
-            </div>
-            <Switch
-              checked={commissioned.hasThirteenth}
-              onCheckedChange={(hasThirteenth) => onCommissionedChange({ hasThirteenth })}
-              aria-label="Habilitar 13º salário comissionado"
-            />
-          </div>
+              <ChevronDown
+                className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  commAnnualOpen && 'rotate-180',
+                )}
+              />
+            </button>
 
-          <div className="grid grid-cols-3 gap-2">
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                Adic. férias (%)
-              </span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                step={0.01}
-                value={commissioned.vacationBonusPercent}
-                onChange={(e) =>
-                  onCommissionedChange({
-                    vacationBonusPercent: Math.max(0, Number(e.target.value) || 0),
-                  })
-                }
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                13º líq. (opcional)
-              </span>
-              <input
-                type="number"
-                min={0}
-                placeholder="Est."
-                value={commissioned.thirteenthNetOverride ?? ''}
-                onChange={(e) =>
-                  onCommissionedChange({
-                    thirteenthNetOverride:
-                      e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0),
-                  })
-                }
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                Férias líq. (opc.)
-              </span>
-              <input
-                type="number"
-                min={0}
-                placeholder="Est."
-                value={commissioned.vacationBonusNetOverride ?? ''}
-                onChange={(e) =>
-                  onCommissionedChange({
-                    vacationBonusNetOverride:
-                      e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0),
-                  })
-                }
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
-              />
-            </label>
+            <AnimatePresence initial={false}>
+              {commAnnualOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden"
+                >
+                  <div className="space-y-2.5 pt-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                        13º salário (premissa)
+                      </span>
+                      <Switch
+                        checked={commissioned.hasThirteenth}
+                        onCheckedChange={(hasThirteenth) =>
+                          onCommissionedChange({ hasThirteenth })
+                        }
+                        aria-label="Habilitar 13º salário comissionado"
+                      />
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                          Adic. férias (%)
+                        </span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.01}
+                          value={commissioned.vacationBonusPercent}
+                          onChange={(e) =>
+                            onCommissionedChange({
+                              vacationBonusPercent: Math.max(
+                                0,
+                                Number(e.target.value) || 0,
+                              ),
+                            })
+                          }
+                          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                          13º líq. (opcional)
+                        </span>
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="Est."
+                          value={commissioned.thirteenthNetOverride ?? ''}
+                          onChange={(e) =>
+                            onCommissionedChange({
+                              thirteenthNetOverride:
+                                e.target.value === ''
+                                  ? null
+                                  : Math.max(0, Number(e.target.value) || 0),
+                            })
+                          }
+                          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                          Férias líq. (opc.)
+                        </span>
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="Est."
+                          value={commissioned.vacationBonusNetOverride ?? ''}
+                          onChange={(e) =>
+                            onCommissionedChange({
+                              vacationBonusNetOverride:
+                                e.target.value === ''
+                                  ? null
+                                  : Math.max(0, Number(e.target.value) || 0),
+                            })
+                          }
+                          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </CardContent>
       </Card>
