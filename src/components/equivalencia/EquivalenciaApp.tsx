@@ -442,7 +442,11 @@ export function EquivalenciaApp() {
                 />
               )}
 
-              <PayslipCard monthly={monthly} />
+              <PayslipCard
+                monthly={monthly}
+                comparisonBasis={state.comparisonBasis}
+                compareEnabled={state.compareEnabled}
+              />
             </div>
           </div>
 
