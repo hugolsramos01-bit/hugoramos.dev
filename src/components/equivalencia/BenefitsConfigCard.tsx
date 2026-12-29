@@ -1,8 +1,6 @@
 import * as React from 'react';
 import {
   Baby,
-  Briefcase,
-  Building2,
   ChevronDown,
   Glasses,
   GraduationCap,
@@ -12,28 +10,21 @@ import {
   Plus,
   TrainFront,
   Utensils,
-  Wallet,
   Wifi,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { grossToNet, netToGross } from '../../lib/equivalencia/engine';
 import { formatBRL } from '../../lib/equivalencia/format';
 import type {
   BenefitToggle,
   CltBenefitsConfig,
-  CommissionedConfig,
 } from '../../lib/equivalencia/types';
 import { cn } from '../../lib/equivalencia/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/Card';
 import { Switch } from './ui/Switch';
 
 interface BenefitsConfigCardProps {
-  commissioned: CommissionedConfig;
   clt: CltBenefitsConfig;
   fgtsMonthly: number;
-  compareEnabled: boolean;
-  onToggleCompare: () => void;
-  onCommissionedChange: (patch: Partial<CommissionedConfig>) => void;
   onCltChange: (patch: Partial<CltBenefitsConfig>) => void;
 }
 
@@ -127,16 +118,11 @@ function BenefitRow({
 }
 
 export function BenefitsConfigCard({
-  commissioned,
   clt,
   fgtsMonthly,
-  compareEnabled,
-  onToggleCompare,
-  onCommissionedChange,
   onCltChange,
 }: BenefitsConfigCardProps) {
   const [advancedOpen, setAdvancedOpen] = React.useState(false);
-  const [commAnnualOpen, setCommAnnualOpen] = React.useState(false);
 
   return (
     <div className="flex flex-col gap-4">
@@ -441,278 +427,6 @@ export function BenefitsConfigCard({
           </div>
         </CardContent>
       </Card>
-
-      {/* Cargo comissionado de referência (opcional) */}
-      {!compareEnabled ? (
-        <button
-          type="button"
-          onClick={onToggleCompare}
-          className="flex w-full items-center justify-between rounded-2xl border border-dashed border-slate-300 bg-white/70 px-4 py-3 text-left transition-colors hover:border-slate-400 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-slate-600 dark:hover:bg-slate-900"
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
-              <Building2 className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-            </div>
-            <div>
-              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                Comparar com cargo comissionado
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                Opcional — ative para definir sua base atual e ver o ponto de empate.
-              </div>
-            </div>
-          </div>
-          <Plus className="h-4 w-4 shrink-0 text-slate-400" />
-        </button>
-      ) : (
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
-                <Building2 className="h-4 w-4 text-slate-600 dark:text-slate-300" />
-              </div>
-              <div>
-                <CardTitle>Servidor público comissionado</CardTitle>
-                <CardDescription>
-                  Sua base atual (sem FGTS).
-                </CardDescription>
-              </div>
-            </div>
-
-            <div
-              className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-slate-700 dark:bg-slate-800"
-              role="tablist"
-              aria-label="Modo de salário do comissionado"
-            >
-              {(['gross', 'net'] as const).map((m) => {
-                const active = (commissioned.salaryMode ?? 'gross') === m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      if (active) return;
-                      if (m === 'net') {
-                        onCommissionedChange({
-                          salaryMode: 'net',
-                          netSalary: grossToNet(
-                            commissioned.grossSalary ?? 6753,
-                          ).netSalary,
-                        });
-                      } else {
-                        onCommissionedChange({
-                          salaryMode: 'gross',
-                          grossSalary: netToGross(commissioned.netSalary),
-                        });
-                      }
-                    }}
-                    className={cn(
-                      'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
-                      active
-                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-100'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200',
-                    )}
-                  >
-                    {m === 'gross' ? 'Bruto' : 'Líquido'}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3 pt-0">
-          <div className="grid grid-cols-2 gap-3">
-            {(commissioned.salaryMode ?? 'gross') === 'gross' ? (
-              <label className="flex flex-col gap-1">
-                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  <Wallet className="h-3 w-3" /> Salário bruto
-                </span>
-                <MoneyInput
-                  value={commissioned.grossSalary ?? 6753}
-                  ariaLabel="Salário bruto do comissionado"
-                  className="w-full [&_input]:w-full"
-                  onChange={(grossSalary) =>
-                    onCommissionedChange({
-                      grossSalary,
-                      netSalary: grossToNet(grossSalary).netSalary,
-                    })
-                  }
-                />
-                <span className="font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400">
-                  Líq. est.: {formatBRL(commissioned.netSalary)}
-                </span>
-              </label>
-            ) : (
-              <label className="flex flex-col gap-1">
-                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  <Wallet className="h-3 w-3" /> Salário líquido
-                </span>
-                <MoneyInput
-                  value={commissioned.netSalary}
-                  ariaLabel="Salário líquido do comissionado"
-                  className="w-full [&_input]:w-full"
-                  onChange={(netSalary) =>
-                    onCommissionedChange({
-                      netSalary,
-                      grossSalary: netToGross(netSalary),
-                    })
-                  }
-                />
-                <span className="font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400">
-                  Bruto est.: {formatBRL(commissioned.grossSalary ?? netToGross(commissioned.netSalary))}
-                </span>
-              </label>
-            )}
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Vale-alimentação
-              </span>
-              <MoneyInput
-                value={commissioned.mealAllowance}
-                ariaLabel="Vale-alimentação do comissionado"
-                className="w-full [&_input]:w-full"
-                onChange={(mealAllowance) => onCommissionedChange({ mealAllowance })}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Auxílio-saúde
-              </span>
-              <MoneyInput
-                value={commissioned.healthAllowance}
-                ariaLabel="Auxílio-saúde do comissionado"
-                className="w-full [&_input]:w-full"
-                onChange={(healthAllowance) => onCommissionedChange({ healthAllowance })}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Outros benefícios
-              </span>
-              <MoneyInput
-                value={commissioned.otherBenefits}
-                ariaLabel="Outros benefícios do comissionado"
-                className="w-full [&_input]:w-full"
-                onChange={(otherBenefits) => onCommissionedChange({ otherBenefits })}
-              />
-            </label>
-          </div>
-
-          <div className="border-t border-slate-100 pt-2 dark:border-slate-800/80">
-            <button
-              type="button"
-              onClick={() => setCommAnnualOpen((prev) => !prev)}
-              aria-expanded={commAnnualOpen}
-              className="flex w-full items-center justify-between rounded-xl px-1.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Briefcase className="h-3.5 w-3.5 text-slate-400" />
-                Ajustes anuais (13º e férias)
-              </span>
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 transition-transform duration-200',
-                  commAnnualOpen && 'rotate-180',
-                )}
-              />
-            </button>
-
-            <AnimatePresence initial={false}>
-              {commAnnualOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="overflow-hidden"
-                >
-                  <div className="space-y-2.5 pt-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                        13º salário (premissa)
-                      </span>
-                      <Switch
-                        checked={commissioned.hasThirteenth}
-                        onCheckedChange={(hasThirteenth) =>
-                          onCommissionedChange({ hasThirteenth })
-                        }
-                        aria-label="Habilitar 13º salário comissionado"
-                      />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                          Adic. férias (%)
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          step={0.01}
-                          value={commissioned.vacationBonusPercent}
-                          onChange={(e) =>
-                            onCommissionedChange({
-                              vacationBonusPercent: Math.max(
-                                0,
-                                Number(e.target.value) || 0,
-                              ),
-                            })
-                          }
-                          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                          13º líq. (opcional)
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          placeholder="Est."
-                          value={commissioned.thirteenthNetOverride ?? ''}
-                          onChange={(e) =>
-                            onCommissionedChange({
-                              thirteenthNetOverride:
-                                e.target.value === ''
-                                  ? null
-                                  : Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                          Férias líq. (opc.)
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          placeholder="Est."
-                          value={commissioned.vacationBonusNetOverride ?? ''}
-                          onChange={(e) =>
-                            onCommissionedChange({
-                              vacationBonusNetOverride:
-                                e.target.value === ''
-                                  ? null
-                                  : Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-right font-mono text-xs tabular-nums placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-400"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </CardContent>
-      </Card>
-      )}
     </div>
   );
 }

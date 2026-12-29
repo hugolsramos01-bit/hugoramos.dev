@@ -1,4 +1,5 @@
 export type SalaryMode = 'net' | 'gross';
+export type CalcDirection = 'clt_to_comm' | 'comm_to_clt';
 export type PeriodView = 'monthly' | 'annual';
 export type ComparisonBasis = 'cash' | 'expanded' | 'total';
 export type ThemeMode = 'light' | 'dark';
@@ -46,6 +47,7 @@ export interface CltBenefitsConfig {
 }
 
 export interface SimulatorState {
+  calcDirection: CalcDirection;
   salaryMode: SalaryMode;
   salaryValue: number; // Líquido ou bruto dependendo de salaryMode
   periodView: PeriodView;
@@ -204,6 +206,7 @@ export interface ScenarioRow {
 }
 
 export const DEFAULT_STATE: SimulatorState = {
+  calcDirection: 'clt_to_comm',
   salaryMode: 'net',
   salaryValue: 5350,
   periodView: 'monthly',

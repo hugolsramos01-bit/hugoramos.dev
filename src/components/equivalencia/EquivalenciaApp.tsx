@@ -6,7 +6,8 @@ import {
   calculateAnnualEquivalent,
   calculateBreakEven,
   calculateMonthlyEquivalent,
-  calculateNetForMultiplier,
+  grossToNet,
+  netToGross,
 } from '../../lib/equivalencia/engine';
 import {
   buildSummaryText,
@@ -14,20 +15,17 @@ import {
   encodeStateToSearchParams,
   exportScenariosToCsv,
   formatBRL,
-  formatPercent,
-  formatSignedBRL,
 } from '../../lib/equivalencia/format';
 import { SCENARIO_NET_VALUES } from '../../lib/equivalencia/taxRules2026';
 import {
   DEFAULT_STATE,
+  type CalcDirection,
   type CltBenefitsConfig,
-  type CommissionedConfig,
   type SalaryMode,
   type SimulatorState,
   type ThemeMode,
 } from '../../lib/equivalencia/types';
 import { BenefitsConfigCard } from './BenefitsConfigCard';
-import { BreakEvenCard } from './BreakEvenCard';
 import { ChartsSection } from './ChartsSection';
 import { EquivalenceHeroCard } from './EquivalenceHeroCard';
 import { MethodologyCard } from './MethodologyCard';
@@ -35,7 +33,7 @@ import { PayslipCard } from './PayslipCard';
 import { SalarySliderCard } from './SalarySliderCard';
 import { ScenarioTableCard } from './ScenarioTableCard';
 
-const STORAGE_KEY = 'equivalencia-clt-2026-state-v3';
+const STORAGE_KEY = 'equivalencia-clt-2026-state-v4';
 const THEME_STORAGE_KEY = 'equivalencia-theme-v1';
 
 export function EquivalenciaApp() {
@@ -47,7 +45,6 @@ export function EquivalenciaApp() {
   const [showCompactBar, setShowCompactBar] = React.useState(false);
   const heroSentinelRef = React.useRef<HTMLDivElement | null>(null);
 
-  // Carrega tema, URL params e LocalStorage no cliente
   React.useEffect(() => {
     try {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
@@ -72,8 +69,8 @@ export function EquivalenciaApp() {
           setState({
             ...DEFAULT_STATE,
             ...parsed,
+            calcDirection: parsed.calcDirection ?? 'clt_to_comm',
             comparisonBasis: parsed.comparisonBasis ?? 'total',
-            compareEnabled: parsed.compareEnabled ?? false,
             commissioned: {
               ...DEFAULT_STATE.commissioned,
               ...(parsed.commissioned ?? {}),
@@ -81,7 +78,6 @@ export function EquivalenciaApp() {
             clt: {
               ...DEFAULT_STATE.clt,
               ...(parsed.clt ?? {}),
-              // FGTS é obrigatório por lei em CLT — nunca restaura desligado
               fgts: { enabled: true },
             },
           });
@@ -124,46 +120,123 @@ export function EquivalenciaApp() {
     return () => observer.disconnect();
   }, [hydrated]);
 
+  const isReverse = state.calcDirection === 'comm_to_clt';
+
+  // Estado efetivo para o motor:
+  // - Em CLT → Comissionado: usa diretamente state.salaryValue (bruto/líquido CLT).
+  // - Em Comissionado → CLT: converte o comissionado informado em líquido e encontra o
+  //   salário CLT exato que iguala esse valor segundo o critério selecionado.
+  const effectiveState = React.useMemo<SimulatorState>(() => {
+    if (!isReverse) return state;
+
+    const commGross =
+      state.salaryMode === 'gross'
+        ? state.salaryValue
+        : netToGross(state.salaryValue);
+    const commNet =
+      state.salaryMode === 'net'
+        ? state.salaryValue
+        : grossToNet(commGross).netSalary;
+
+    const stateWithComm: SimulatorState = {
+      ...state,
+      commissioned: {
+        ...state.commissioned,
+        salaryMode: 'gross',
+        grossSalary: commGross,
+        netSalary: commNet,
+        mealAllowance: 0,
+        healthAllowance: 0,
+        otherBenefits: 0,
+      },
+    };
+
+    const be = calculateBreakEven({
+      ...stateWithComm,
+      clt: {
+        ...stateWithComm.clt,
+        fgts: { enabled: state.comparisonBasis === 'total' },
+      },
+    });
+
+    const targetCltNet =
+      state.comparisonBasis === 'cash'
+        ? commNet
+        : state.comparisonBasis === 'expanded'
+          ? be.netNeededWithoutFgts
+          : be.netNeededTotal;
+
+    return {
+      ...stateWithComm,
+      salaryMode: 'net',
+      salaryValue: targetCltNet,
+    };
+  }, [state, isReverse]);
+
   const monthly = React.useMemo(
-    () => calculateMonthlyEquivalent(state),
-    [state],
+    () => calculateMonthlyEquivalent(effectiveState),
+    [effectiveState],
   );
   const annual = React.useMemo(
-    () => calculateAnnualEquivalent(state),
-    [state],
+    () => calculateAnnualEquivalent(effectiveState),
+    [effectiveState],
   );
-  const breakEven = React.useMemo(() => calculateBreakEven(state), [state]);
-  const targetPlus10 = React.useMemo(
-    () => calculateNetForMultiplier(state, 1.1),
-    [state],
-  );
-  const targetPlus20 = React.useMemo(
-    () => calculateNetForMultiplier(state, 1.2),
-    [state],
+  const breakEven = React.useMemo(
+    () => calculateBreakEven(effectiveState),
+    [effectiveState],
   );
   const scenarioRows = React.useMemo(
-    () => buildScenarioRows(state, SCENARIO_NET_VALUES),
-    [state],
+    () => buildScenarioRows(effectiveState, SCENARIO_NET_VALUES),
+    [effectiveState],
   );
+
+  // Valor exibido do "outro lado" abaixo do número grande do slider
+  const correspondingOtherValue = React.useMemo(() => {
+    if (isReverse) {
+      return state.salaryMode === 'net'
+        ? netToGross(state.salaryValue)
+        : grossToNet(state.salaryValue).netSalary;
+    }
+    return state.salaryMode === 'net'
+      ? monthly.payslip.grossSalary
+      : monthly.payslip.netSalary;
+  }, [isReverse, state.salaryMode, state.salaryValue, monthly]);
+
+  const handleDirectionChange = (nextDirection: CalcDirection) => {
+    if (nextDirection === state.calcDirection) return;
+    if (nextDirection === 'comm_to_clt') {
+      // Ao ir para Comissionado → CLT, pré-carrega o bruto comissionado equivalente
+      setState((prev) => ({
+        ...prev,
+        calcDirection: 'comm_to_clt',
+        salaryMode: 'gross',
+        salaryValue: Math.round(monthly.clt.equivalenciaTotal > 0 ? netToGross(monthly.clt.equivalenciaTotal) : 6753),
+      }));
+    } else {
+      // Ao voltar para TI CLT → Comissionado, mantém o CLT correspondente
+      setState((prev) => ({
+        ...prev,
+        calcDirection: 'clt_to_comm',
+        salaryMode: 'gross',
+        salaryValue: Math.round(monthly.payslip.grossSalary),
+      }));
+    }
+  };
 
   const handleModeChange = (nextMode: SalaryMode) => {
     if (nextMode === state.salaryMode) return;
-    // Preserva a remuneração econômica correspondente ao alternar bruto ↔ líquido
-    const convertedValue =
+    const converted =
       nextMode === 'gross'
-        ? monthly.payslip.grossSalary
-        : monthly.payslip.netSalary;
+        ? isReverse
+          ? netToGross(state.salaryValue)
+          : monthly.payslip.grossSalary
+        : isReverse
+          ? grossToNet(state.salaryValue).netSalary
+          : monthly.payslip.netSalary;
     setState((prev) => ({
       ...prev,
       salaryMode: nextMode,
-      salaryValue: convertedValue,
-    }));
-  };
-
-  const handleCommissionedChange = (patch: Partial<CommissionedConfig>) => {
-    setState((prev) => ({
-      ...prev,
-      commissioned: { ...prev.commissioned, ...patch },
+      salaryValue: converted,
     }));
   };
 
@@ -182,7 +255,7 @@ export function EquivalenciaApp() {
   };
 
   const handleCopySummary = async () => {
-    const text = buildSummaryText(state, monthly, annual, breakEven);
+    const text = buildSummaryText(effectiveState, monthly, annual, breakEven);
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -193,7 +266,7 @@ export function EquivalenciaApp() {
   };
 
   const handleShareLink = async () => {
-    const query = encodeStateToSearchParams(state);
+    const query = encodeStateToSearchParams(effectiveState);
     const url = `${window.location.origin}${window.location.pathname}?${query}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -217,34 +290,14 @@ export function EquivalenciaApp() {
     URL.revokeObjectURL(url);
   };
 
-  const handleToggleCompare = () => {
-    setState((prev) => ({ ...prev, compareEnabled: !prev.compareEnabled }));
-  };
-
-  const handleSimulateTarget = (netValue: number, grossValue: number) => {
-    setState((prev) => ({
-      ...prev,
-      salaryValue: prev.salaryMode === 'gross' ? grossValue : netValue,
-    }));
-  };
-
   const handleSelectScenario = (netValue: number) => {
     setState((prev) => ({
       ...prev,
+      calcDirection: 'clt_to_comm',
       salaryMode: 'net',
       salaryValue: netValue,
     }));
   };
-
-  const correspondingOtherValue =
-    state.salaryMode === 'net'
-      ? monthly.payslip.grossSalary
-      : monthly.payslip.netSalary;
-
-  const breakEvenInCurrentMode =
-    state.salaryMode === 'net'
-      ? breakEven.netNeededTotal
-      : breakEven.grossNeededTotal;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -298,62 +351,29 @@ export function EquivalenciaApp() {
           </div>
         </header>
 
-        {/* Barra compacta fixa (aparece somente quando o Hero sai da tela) */}
+        {/* Barra compacta fixa */}
         {showCompactBar && (
           <div className="sticky top-14 z-20 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090d16]/95">
             <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
               <div className="flex items-center gap-2">
                 <span className="text-slate-500 dark:text-slate-400">
-                  {state.compareEnabled ? 'Equivalência' : 'Pacote total'} ({state.periodView === 'annual' ? 'anual' : 'mensal'}):
+                  {isReverse ? 'Bruto CLT equiv.:' : 'Pacote total (CLT):'}
                 </span>
                 <strong className="font-mono text-sm font-semibold text-slate-950 tabular-nums dark:text-white">
                   {formatBRL(
-                    state.periodView === 'annual'
-                      ? annual.clt.totalEconomic
+                    isReverse
+                      ? monthly.payslip.grossSalary
                       : monthly.clt.equivalenciaTotal,
                   )}
                 </strong>
-                {state.compareEnabled && (
-                  <span
-                    className={
-                      (state.periodView === 'annual'
-                        ? annual.winner
-                        : monthly.winner) === 'clt'
-                        ? 'rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 tabular-nums dark:bg-emerald-950/70 dark:text-emerald-300'
-                        : 'rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 tabular-nums dark:bg-rose-950/70 dark:text-rose-300'
-                    }
-                  >
-                    {formatSignedBRL(
-                      state.periodView === 'annual'
-                        ? annual.diffAnnual
-                        : monthly.diffTotal,
-                    )}{' '}
-                    (
-                    {formatPercent(
-                      state.periodView === 'annual'
-                        ? annual.diffAnnualPercent
-                        : monthly.diffTotalPercent,
-                      true,
-                    )}
-                    )
-                  </span>
-                )}
               </div>
               <div className="hidden items-center gap-3 text-slate-500 sm:flex dark:text-slate-400">
                 <span>
-                  Líquido TI:{' '}
+                  Líquido CLT:{' '}
                   <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
                     {formatBRL(monthly.payslip.netSalary)}
                   </strong>
                 </span>
-                {state.compareEnabled && (
-                  <span>
-                    Empate:{' '}
-                    <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
-                      {formatBRL(breakEven.netNeededTotal)}
-                    </strong>
-                  </span>
-                )}
               </div>
             </div>
           </div>
@@ -362,27 +382,26 @@ export function EquivalenciaApp() {
         {/* Dashboard principal — 40% controles / 60% resultados em desktop */}
         <main className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6">
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-            {/* Coluna esquerda: simulador e controles (5/12 ≈ 41%) */}
+            {/* Coluna esquerda */}
             <div className="space-y-4 lg:col-span-5">
               <SalarySliderCard
+                direction={state.calcDirection}
                 mode={state.salaryMode}
                 value={state.salaryValue}
                 correspondingOtherValue={correspondingOtherValue}
-                breakEvenValueInCurrentMode={breakEvenInCurrentMode}
-                compareEnabled={state.compareEnabled}
+                onDirectionChange={handleDirectionChange}
                 onModeChange={handleModeChange}
                 onValueChange={(salaryValue) =>
                   setState((prev) => ({ ...prev, salaryValue }))
                 }
-                onToggleCompare={handleToggleCompare}
               />
 
-              {/* Resultado principal visível logo abaixo do slider no mobile */}
+              {/* Resultado principal no mobile */}
               <div className="lg:hidden">
                 <EquivalenceHeroCard
+                  direction={state.calcDirection}
                   periodView={state.periodView}
                   comparisonBasis={state.comparisonBasis}
-                  compareEnabled={state.compareEnabled}
                   monthly={monthly}
                   annual={annual}
                   copied={copied}
@@ -400,23 +419,19 @@ export function EquivalenciaApp() {
               </div>
 
               <BenefitsConfigCard
-                commissioned={state.commissioned}
                 clt={state.clt}
                 fgtsMonthly={monthly.payslip.fgtsMonthly}
-                compareEnabled={state.compareEnabled}
-                onToggleCompare={handleToggleCompare}
-                onCommissionedChange={handleCommissionedChange}
                 onCltChange={handleCltChange}
               />
             </div>
 
-            {/* Coluna direita: resultados em tempo real (7/12 ≈ 59%) */}
+            {/* Coluna direita */}
             <div className="space-y-4 lg:col-span-7">
               <div ref={heroSentinelRef} className="hidden lg:block">
                 <EquivalenceHeroCard
+                  direction={state.calcDirection}
                   periodView={state.periodView}
                   comparisonBasis={state.comparisonBasis}
-                  compareEnabled={state.compareEnabled}
                   monthly={monthly}
                   annual={annual}
                   copied={copied}
@@ -433,19 +448,10 @@ export function EquivalenciaApp() {
                 />
               </div>
 
-              {state.compareEnabled && (
-                <BreakEvenCard
-                  breakEven={breakEven}
-                  targetPlus10={targetPlus10}
-                  targetPlus20={targetPlus20}
-                  onSimulateTarget={handleSimulateTarget}
-                />
-              )}
-
               <PayslipCard
                 monthly={monthly}
                 comparisonBasis={state.comparisonBasis}
-                compareEnabled={state.compareEnabled}
+                compareEnabled={isReverse}
               />
             </div>
           </div>
@@ -453,10 +459,10 @@ export function EquivalenciaApp() {
           {/* Seções de largura total abaixo */}
           <div className="mt-5 space-y-4">
             <ChartsSection
-              state={state}
+              state={effectiveState}
               monthly={monthly}
               breakEven={breakEven}
-              compareEnabled={state.compareEnabled}
+              compareEnabled={isReverse}
               isDark={theme === 'dark'}
             />
 
@@ -464,7 +470,7 @@ export function EquivalenciaApp() {
               rows={scenarioRows}
               selectedNet={monthly.payslip.netSalary}
               breakEvenNet={breakEven.netNeededTotal}
-              compareEnabled={state.compareEnabled}
+              compareEnabled={isReverse}
               onSelectScenario={handleSelectScenario}
             />
 

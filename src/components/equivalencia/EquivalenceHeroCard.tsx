@@ -1,21 +1,10 @@
 import { motion } from 'framer-motion';
-import {
-  Check,
-  Copy,
-  Download,
-  Minus,
-  Share2,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
-import {
-  formatBRL,
-  formatPercent,
-  formatSignedBRL,
-} from '../../lib/equivalencia/format';
+import { Check, Copy, Download, Share2 } from 'lucide-react';
 import { netToGross } from '../../lib/equivalencia/engine';
+import { formatBRL } from '../../lib/equivalencia/format';
 import type {
   AnnualEquivalentResult,
+  CalcDirection,
   ComparisonBasis,
   MonthlyEquivalentResult,
   PeriodView,
@@ -25,9 +14,9 @@ import { Card, CardContent } from './ui/Card';
 import { InfoTooltip } from './ui/InfoTooltip';
 
 interface EquivalenceHeroCardProps {
+  direction: CalcDirection;
   periodView: PeriodView;
   comparisonBasis: ComparisonBasis;
-  compareEnabled: boolean;
   monthly: MonthlyEquivalentResult;
   annual: AnnualEquivalentResult;
   copied: boolean;
@@ -40,9 +29,9 @@ interface EquivalenceHeroCardProps {
 }
 
 export function EquivalenceHeroCard({
+  direction,
   periodView,
   comparisonBasis,
-  compareEnabled,
   monthly,
   annual,
   copied,
@@ -54,61 +43,16 @@ export function EquivalenceHeroCard({
   onExportCsv,
 }: EquivalenceHeroCardProps) {
   const isAnnual = periodView === 'annual';
-
-  // Valor ativo de acordo com o critério escolhido pelo usuário
-  const activeCltMonthly =
-    comparisonBasis === 'cash'
-      ? monthly.clt.dinheiroDisponivel
-      : comparisonBasis === 'expanded'
-        ? monthly.clt.poderCompraAmpliado
-        : monthly.clt.equivalenciaTotal;
-
-  const commMonthly = monthly.commissioned.equivalenciaTotal;
-  const activeDiffMonthly = activeCltMonthly - commMonthly;
-  const activeDiffMonthlyPct =
-    commMonthly > 0 ? (activeCltMonthly / commMonthly - 1) * 100 : 0;
-
-  const annualWithoutFgts =
-    annual.clt.totalNetPayroll +
-    annual.clt.annualBenefits +
-    annual.clt.annualPlrAndBonuses;
-  const activeCltAnnual =
-    comparisonBasis === 'cash'
-      ? annual.clt.totalNetPayroll
-      : comparisonBasis === 'expanded'
-        ? annualWithoutFgts
-        : annual.clt.totalEconomic;
-
-  const commAnnual = annual.commissioned.totalEconomic;
-  const activeDiffAnnual = activeCltAnnual - commAnnual;
-  const activeDiffAnnualPct =
-    commAnnual > 0 ? (activeCltAnnual / commAnnual - 1) * 100 : 0;
-
-  const mainValue = isAnnual ? activeCltAnnual : activeCltMonthly;
-  const commValue = isAnnual ? commAnnual : commMonthly;
-  const diffValue = isAnnual ? activeDiffAnnual : activeDiffMonthly;
-  const diffPercent = isAnnual ? activeDiffAnnualPct : activeDiffMonthlyPct;
-  const winner: 'clt' | 'commissioned' | 'tie' =
-    Math.abs(diffValue) < 0.01
-      ? 'tie'
-      : diffValue > 0
-        ? 'clt'
-        : 'commissioned';
+  const isReverse = direction === 'comm_to_clt';
 
   const equivCommGrossTotal = netToGross(monthly.clt.equivalenciaTotal);
   const equivCommGrossNoFgts = netToGross(monthly.clt.poderCompraAmpliado);
+  const equivCommGrossCash = netToGross(monthly.clt.dinheiroDisponivel);
 
-  const isPositive = winner === 'clt';
-  const isNegative = winner === 'commissioned';
-
-  const cashFlowDiff = monthly.clt.dinheiroDisponivel - commMonthly;
-
-  const basisLabel =
-    comparisonBasis === 'cash'
-      ? 'Só na conta'
-      : comparisonBasis === 'expanded'
-        ? '+ Benefícios de consumo'
-        : 'Pacote total (+ FGTS)';
+  const cashNote =
+    monthly.benefits.cashBenefits > 0
+      ? `Inclui ${formatBRL(monthly.benefits.cashBenefits)} em auxílios`
+      : 'Salário líquido na conta';
 
   return (
     <Card className="overflow-hidden border-slate-200 dark:border-slate-800">
@@ -117,9 +61,9 @@ export function EquivalenceHeroCard({
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Como você quer comparar
+              Critério de equivalência
             </span>
-            <InfoTooltip content="O FGTS (8%) é sempre obrigatório por lei em CLT. Escolha aqui se ele e os benefícios entram no critério de comparação." />
+            <InfoTooltip content="O FGTS (8%) é sempre obrigatório por lei em CLT. Escolha se ele e os benefícios entram no cálculo." />
           </div>
 
           <div
@@ -150,7 +94,7 @@ export function EquivalenceHeroCard({
           </div>
         </div>
 
-        {/* Seletor único de critério de liquidez */}
+        {/* Seletor enxuto: Só na conta | + Benefícios | Benefícios + FGTS */}
         <div
           className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/70 p-1 dark:border-slate-800 dark:bg-slate-800/60"
           role="tablist"
@@ -160,7 +104,7 @@ export function EquivalenceHeroCard({
             [
               { id: 'cash', label: 'Só na conta' },
               { id: 'expanded', label: '+ Benefícios' },
-              { id: 'total', label: 'Pacote (+ FGTS)' },
+              { id: 'total', label: 'Benefícios + FGTS' },
             ] as const
           ).map((opt) => {
             const active = comparisonBasis === opt.id;
@@ -184,7 +128,7 @@ export function EquivalenceHeroCard({
           })}
         </div>
 
-        {/* Leitura imediata lado a lado: Líquido na conta × Pacote total */}
+        {/* Leitura imediata lado a lado */}
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div
             className={cn(
@@ -195,10 +139,14 @@ export function EquivalenceHeroCard({
             )}
           >
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {isAnnual ? 'Folha líquida na conta / ano' : 'Líquido que cai na conta'}
+              {isAnnual
+                ? 'Folha líquida na conta / ano (CLT)'
+                : isReverse
+                  ? 'Líquido na conta (Comissionado)'
+                  : 'Líquido que cai na conta (CLT)'}
             </div>
             <motion.div
-              key={`cash-${periodView}-${Math.round(isAnnual ? annual.clt.totalNetPayroll : monthly.clt.dinheiroDisponivel)}`}
+              key={`cash-${direction}-${periodView}-${Math.round(isAnnual ? annual.clt.totalNetPayroll : isReverse ? monthly.commissioned.netSalary : monthly.clt.dinheiroDisponivel)}`}
               initial={{ opacity: 0.8 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.15 }}
@@ -207,15 +155,17 @@ export function EquivalenceHeroCard({
               {formatBRL(
                 isAnnual
                   ? annual.clt.totalNetPayroll
-                  : monthly.clt.dinheiroDisponivel,
+                  : isReverse
+                    ? monthly.commissioned.netSalary
+                    : monthly.clt.dinheiroDisponivel,
               )}
             </motion.div>
-            <div className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               {isAnnual
                 ? '12 salários + 13º + adicional de férias'
-                : compareEnabled
-                  ? `${formatSignedBRL(cashFlowDiff)} vs. ${formatBRL(commMonthly)} atual`
-                  : 'Salário líquido + benefícios em dinheiro'}
+                : isReverse
+                  ? 'Sem benefícios nem FGTS'
+                  : cashNote}
             </div>
           </div>
 
@@ -229,14 +179,18 @@ export function EquivalenceHeroCard({
           >
             <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
               <span>
-                {isAnnual ? 'Pacote total / ano (+ FGTS)' : 'Pacote total (+ FGTS)'}
+                {isAnnual
+                  ? 'Pacote total / ano (CLT)'
+                  : isReverse
+                    ? 'Bruto CLT equivalente'
+                    : 'Pacote total (CLT)'}
               </span>
               <span className="font-mono text-[10px] text-blue-700 dark:text-blue-400">
                 +{formatBRL(isAnnual ? annual.clt.annualFgts : monthly.payslip.fgtsMonthly)} FGTS
               </span>
             </div>
             <motion.div
-              key={`total-${periodView}-${Math.round(isAnnual ? annual.clt.totalEconomic : monthly.clt.equivalenciaTotal)}`}
+              key={`total-${direction}-${periodView}-${Math.round(isAnnual ? annual.clt.totalEconomic : isReverse ? monthly.payslip.grossSalary : monthly.clt.equivalenciaTotal)}`}
               initial={{ opacity: 0.8 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.15 }}
@@ -245,19 +199,23 @@ export function EquivalenceHeroCard({
               {formatBRL(
                 isAnnual
                   ? annual.clt.totalEconomic
-                  : monthly.clt.equivalenciaTotal,
+                  : isReverse
+                    ? monthly.payslip.grossSalary
+                    : monthly.clt.equivalenciaTotal,
               )}
             </motion.div>
             <div className="mt-1 font-mono text-[11px] text-slate-600 tabular-nums dark:text-slate-300">
               {isAnnual
                 ? `Média de ${formatBRL(annual.clt.monthlyAverageEconomic)}/mês`
-                : `Sem FGTS: ${formatBRL(monthly.clt.poderCompraAmpliado)}`}
+                : isReverse
+                  ? `Líq. CLT: ${formatBRL(monthly.payslip.netSalary)}`
+                  : `Sem FGTS: ${formatBRL(monthly.clt.poderCompraAmpliado)}`}
             </div>
           </div>
         </div>
 
-        {/* Equivalência reversa: quanto seria no comissionado (sem benefícios/FGTS) */}
-        {!isAnnual && (
+        {/* Equivalência direta */}
+        {!isAnnual && !isReverse && (
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
             <span className="text-slate-600 dark:text-slate-300">
               Equivale no comissionado (sem benefícios/FGTS) a
@@ -266,7 +224,7 @@ export function EquivalenceHeroCard({
               <strong className="text-sm font-semibold text-slate-950 dark:text-white">
                 {formatBRL(
                   comparisonBasis === 'cash'
-                    ? netToGross(monthly.clt.dinheiroDisponivel)
+                    ? equivCommGrossCash
                     : comparisonBasis === 'expanded'
                       ? equivCommGrossNoFgts
                       : equivCommGrossTotal,
@@ -284,47 +242,24 @@ export function EquivalenceHeroCard({
           </div>
         )}
 
-        {/* Veredito do critério selecionado (somente quando comparando) */}
-        {compareEnabled && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-            <div className="text-xs text-slate-600 dark:text-slate-300">
-              Critério <strong className="text-slate-900 dark:text-white">{basisLabel}</strong>:{' '}
-              <span className="font-mono font-medium text-slate-800 tabular-nums dark:text-slate-200">
-                {formatBRL(mainValue)}
-              </span>{' '}
-              vs.{' '}
-              <span className="font-mono text-slate-600 tabular-nums dark:text-slate-400">
-                {formatBRL(commValue)}
-              </span>{' '}
-              no comissionado
-            </div>
-
-            <div
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-semibold tabular-nums',
-                isPositive &&
-                  'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60',
-                isNegative &&
-                  'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/60',
-                !isPositive &&
-                  !isNegative &&
-                  'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-              )}
-            >
-              {isPositive && <TrendingUp className="h-3.5 w-3.5" />}
-              {isNegative && <TrendingDown className="h-3.5 w-3.5" />}
-              {!isPositive && !isNegative && <Minus className="h-3.5 w-3.5" />}
-              <span>
-                {formatSignedBRL(diffValue)} ({formatPercent(diffPercent, true)})
+        {!isAnnual && isReverse && (
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+            <span className="text-slate-600 dark:text-slate-300">
+              Em TI CLT com os benefícios ativos, equivale a
+            </span>
+            <div className="flex flex-wrap items-baseline gap-2 font-mono tabular-nums">
+              <strong className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                {formatBRL(monthly.payslip.grossSalary)}{' '}
+                <span className="font-sans text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  bruto
+                </span>
+              </strong>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                ({formatBRL(monthly.payslip.netSalary)} líq. + benefícios
+                {comparisonBasis === 'total' ? ' + FGTS' : ''})
               </span>
             </div>
           </div>
-        )}
-
-        {compareEnabled && isAnnual && annual.commissioned.isEstimate && (
-          <p className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
-            Projeção anual estimada (13º/férias do comissionado sem valor exato informado).
-          </p>
         )}
 
         {/* Ações rápidas */}

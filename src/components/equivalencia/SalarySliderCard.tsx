@@ -1,34 +1,32 @@
 import * as React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeftRight, Target } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 import { QUICK_SHORTCUTS, SLIDER_BOUNDS } from '../../lib/equivalencia/taxRules2026';
 import { formatBRL, formatBRLCompact } from '../../lib/equivalencia/format';
-import type { SalaryMode } from '../../lib/equivalencia/types';
+import type { CalcDirection, SalaryMode } from '../../lib/equivalencia/types';
 import { cn } from '../../lib/equivalencia/utils';
 import { Card, CardContent } from './ui/Card';
 import { Slider } from './ui/Slider';
 import { InfoTooltip } from './ui/InfoTooltip';
 
 interface SalarySliderCardProps {
+  direction: CalcDirection;
   mode: SalaryMode;
   value: number;
   correspondingOtherValue: number;
-  breakEvenValueInCurrentMode: number;
-  compareEnabled: boolean;
+  onDirectionChange: (direction: CalcDirection) => void;
   onModeChange: (mode: SalaryMode) => void;
   onValueChange: (value: number) => void;
-  onToggleCompare: () => void;
 }
 
 export function SalarySliderCard({
+  direction,
   mode,
   value,
   correspondingOtherValue,
-  breakEvenValueInCurrentMode,
-  compareEnabled,
+  onDirectionChange,
   onModeChange,
   onValueChange,
-  onToggleCompare,
 }: SalarySliderCardProps) {
   const [isDragging, setIsDragging] = React.useState(false);
   const [inputText, setInputText] = React.useState(() => String(Math.round(value)));
@@ -40,16 +38,6 @@ export function SalarySliderCard({
   const clampedForSlider = Math.min(
     SLIDER_BOUNDS.max,
     Math.max(SLIDER_BOUNDS.min, value),
-  );
-
-  const breakEvenPercent = Math.min(
-    100,
-    Math.max(
-      0,
-      ((breakEvenValueInCurrentMode - SLIDER_BOUNDS.min) /
-        (SLIDER_BOUNDS.max - SLIDER_BOUNDS.min)) *
-        100,
-    ),
   );
 
   const thumbPercent = Math.min(
@@ -84,17 +72,52 @@ export function SalarySliderCard({
     }
   };
 
+  const isReverse = direction === 'comm_to_clt';
+
   return (
     <Card className="overflow-hidden border-slate-200 dark:border-slate-800">
       <CardContent className="p-5 sm:p-6">
+        {/* Seletor de direção: TI CLT → Comissionado | Comissionado → TI CLT */}
+        <div
+          className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-800/70"
+          role="tablist"
+          aria-label="Direção da conversão"
+        >
+          {(
+            [
+              { id: 'clt_to_comm', label: 'TI CLT → Comissionado' },
+              { id: 'comm_to_clt', label: 'Comissionado → TI CLT' },
+            ] as const
+          ).map((item) => {
+            const active = direction === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onDirectionChange(item.id)}
+                className={cn(
+                  'rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400',
+                  active
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-emerald-400'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200',
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-                Quanto você ganharia em TI?
-              </h2>
-              <InfoTooltip content="Ao alternar entre Líquido e Bruto, o motor converte mantendo a mesma remuneração econômica." />
-            </div>
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+              {isReverse
+                ? 'Qual seu salário comissionado?'
+                : 'Quanto você ganharia em TI?'}
+            </h2>
+            <InfoTooltip content="Ao alternar entre Líquido e Bruto, o valor é convertido mantendo a mesma remuneração." />
           </div>
 
           <div
@@ -126,10 +149,10 @@ export function SalarySliderCard({
         </div>
 
         {/* Valor principal + input sincronizado */}
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
             <motion.div
-              key={`${mode}-${Math.round(value)}`}
+              key={`${direction}-${mode}-${Math.round(value)}`}
               initial={{ opacity: 0.75, y: 2 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.15 }}
@@ -140,7 +163,9 @@ export function SalarySliderCard({
             <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <ArrowLeftRight className="h-3.5 w-3.5 text-slate-400" />
               <span>
-                {mode === 'net' ? 'Bruto CLT estimado:' : 'Líquido em folha:'}{' '}
+                {mode === 'net'
+                  ? `Bruto estimado:`
+                  : `Líquido em folha:`}{' '}
                 <strong className="font-semibold text-slate-700 tabular-nums dark:text-slate-200">
                   {formatBRL(correspondingOtherValue)}
                 </strong>
@@ -169,8 +194,8 @@ export function SalarySliderCard({
           </label>
         </div>
 
-        {/* Slider com tooltip no arrasto e marcador de equilíbrio */}
-        <div className="relative mt-8 mb-2 pt-2">
+        {/* Slider */}
+        <div className="relative mt-7 mb-2 pt-2">
           {isDragging && (
             <div
               className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded-lg bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-medium text-white shadow-md tabular-nums dark:bg-emerald-600"
@@ -179,21 +204,6 @@ export function SalarySliderCard({
               {formatBRLCompact(clampedForSlider)}
             </div>
           )}
-
-          {/* Marcador do ponto de equilíbrio (somente quando comparando) */}
-          {compareEnabled &&
-            breakEvenValueInCurrentMode >= SLIDER_BOUNDS.min &&
-            breakEvenValueInCurrentMode <= SLIDER_BOUNDS.max && (
-              <button
-                type="button"
-                onClick={() => onValueChange(breakEvenValueInCurrentMode)}
-                title={`Ir para ponto de equilíbrio: ${formatBRL(breakEvenValueInCurrentMode)}`}
-                className="group absolute -top-1 z-10 flex -translate-x-1/2 flex-col items-center focus-visible:outline-none"
-                style={{ left: `${breakEvenPercent}%` }}
-              >
-                <span className="h-6 w-0.5 rounded-full bg-emerald-600/80 transition-all group-hover:bg-emerald-500 dark:bg-emerald-400/90" />
-              </button>
-            )}
 
           <Slider
             value={[clampedForSlider]}
@@ -205,27 +215,17 @@ export function SalarySliderCard({
             onPointerUp={() => setIsDragging(false)}
             onPointerCancel={() => setIsDragging(false)}
             onBlur={() => setIsDragging(false)}
-            aria-label="Simulador de salário de TI"
+            aria-label="Simulador de salário"
           />
 
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
+          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
             <span>{formatBRLCompact(SLIDER_BOUNDS.min)}</span>
-            {compareEnabled && (
-              <button
-                type="button"
-                onClick={() => onValueChange(breakEvenValueInCurrentMode)}
-                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-              >
-                <Target className="h-3 w-3" />
-                Empate: {formatBRLCompact(breakEvenValueInCurrentMode)}
-              </button>
-            )}
             <span>{formatBRLCompact(SLIDER_BOUNDS.max)}</span>
           </div>
         </div>
 
-        {/* Atalhos rápidos + toggle opcional de comparação */}
-        <div className="mt-5 flex flex-wrap items-center gap-1.5">
+        {/* Atalhos rápidos */}
+        <div className="mt-4 flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
             Atalhos:
           </span>
@@ -247,18 +247,6 @@ export function SalarySliderCard({
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={onToggleCompare}
-            className={cn(
-              'rounded-lg border px-2.5 py-1 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400',
-              compareEnabled
-                ? 'border-emerald-600 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/70 dark:bg-emerald-950/60 dark:text-emerald-300'
-                : 'border-dashed border-slate-300 bg-transparent text-slate-600 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800/40',
-            )}
-          >
-            {compareEnabled ? 'Comparando com comissionado ×' : '+ Comparar com comissionado'}
-          </button>
         </div>
       </CardContent>
     </Card>
