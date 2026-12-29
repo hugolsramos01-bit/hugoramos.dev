@@ -13,6 +13,7 @@ import {
   formatPercent,
   formatSignedBRL,
 } from '../../lib/equivalencia/format';
+import { netToGross } from '../../lib/equivalencia/engine';
 import type {
   AnnualEquivalentResult,
   ComparisonBasis,
@@ -93,6 +94,9 @@ export function EquivalenceHeroCard({
       : diffValue > 0
         ? 'clt'
         : 'commissioned';
+
+  const equivCommGrossTotal = netToGross(monthly.clt.equivalenciaTotal);
+  const equivCommGrossNoFgts = netToGross(monthly.clt.poderCompraAmpliado);
 
   const isPositive = winner === 'clt';
   const isNegative = winner === 'commissioned';
@@ -251,6 +255,34 @@ export function EquivalenceHeroCard({
             </div>
           </div>
         </div>
+
+        {/* Equivalência reversa: quanto seria no comissionado (sem benefícios/FGTS) */}
+        {!isAnnual && (
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+            <span className="text-slate-600 dark:text-slate-300">
+              Equivale no comissionado (sem benefícios/FGTS) a
+            </span>
+            <div className="flex flex-wrap items-baseline gap-2 font-mono tabular-nums">
+              <strong className="text-sm font-semibold text-slate-950 dark:text-white">
+                {formatBRL(
+                  comparisonBasis === 'cash'
+                    ? netToGross(monthly.clt.dinheiroDisponivel)
+                    : comparisonBasis === 'expanded'
+                      ? equivCommGrossNoFgts
+                      : equivCommGrossTotal,
+                )}{' '}
+                <span className="font-sans text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  bruto
+                </span>
+              </strong>
+              {comparisonBasis === 'total' && (
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  (sem FGTS: {formatBRL(equivCommGrossNoFgts)})
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Veredito do critério selecionado (somente quando comparando) */}
         {compareEnabled && (
