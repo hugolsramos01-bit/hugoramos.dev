@@ -26,6 +26,7 @@ import { InfoTooltip } from './ui/InfoTooltip';
 interface EquivalenceHeroCardProps {
   periodView: PeriodView;
   comparisonBasis: ComparisonBasis;
+  compareEnabled: boolean;
   monthly: MonthlyEquivalentResult;
   annual: AnnualEquivalentResult;
   copied: boolean;
@@ -40,6 +41,7 @@ interface EquivalenceHeroCardProps {
 export function EquivalenceHeroCard({
   periodView,
   comparisonBasis,
+  compareEnabled,
   monthly,
   annual,
   copied,
@@ -207,7 +209,9 @@ export function EquivalenceHeroCard({
             <div className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
               {isAnnual
                 ? '12 salários + 13º + adicional de férias'
-                : `${formatSignedBRL(cashFlowDiff)} vs. ${formatBRL(commMonthly)} atual`}
+                : compareEnabled
+                  ? `${formatSignedBRL(cashFlowDiff)} vs. ${formatBRL(commMonthly)} atual`
+                  : 'Salário líquido + benefícios em dinheiro'}
             </div>
           </div>
 
@@ -248,42 +252,44 @@ export function EquivalenceHeroCard({
           </div>
         </div>
 
-        {/* Veredito do critério selecionado */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-          <div className="text-xs text-slate-600 dark:text-slate-300">
-            Critério <strong className="text-slate-900 dark:text-white">{basisLabel}</strong>:{' '}
-            <span className="font-mono font-medium text-slate-800 tabular-nums dark:text-slate-200">
-              {formatBRL(mainValue)}
-            </span>{' '}
-            vs.{' '}
-            <span className="font-mono text-slate-600 tabular-nums dark:text-slate-400">
-              {formatBRL(commValue)}
-            </span>{' '}
-            no comissionado
-          </div>
+        {/* Veredito do critério selecionado (somente quando comparando) */}
+        {compareEnabled && (
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="text-xs text-slate-600 dark:text-slate-300">
+              Critério <strong className="text-slate-900 dark:text-white">{basisLabel}</strong>:{' '}
+              <span className="font-mono font-medium text-slate-800 tabular-nums dark:text-slate-200">
+                {formatBRL(mainValue)}
+              </span>{' '}
+              vs.{' '}
+              <span className="font-mono text-slate-600 tabular-nums dark:text-slate-400">
+                {formatBRL(commValue)}
+              </span>{' '}
+              no comissionado
+            </div>
 
-          <div
-            className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-semibold tabular-nums',
-              isPositive &&
-                'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60',
-              isNegative &&
-                'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/60',
-              !isPositive &&
-                !isNegative &&
-                'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-            )}
-          >
-            {isPositive && <TrendingUp className="h-3.5 w-3.5" />}
-            {isNegative && <TrendingDown className="h-3.5 w-3.5" />}
-            {!isPositive && !isNegative && <Minus className="h-3.5 w-3.5" />}
-            <span>
-              {formatSignedBRL(diffValue)} ({formatPercent(diffPercent, true)})
-            </span>
+            <div
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-semibold tabular-nums',
+                isPositive &&
+                  'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60',
+                isNegative &&
+                  'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/60',
+                !isPositive &&
+                  !isNegative &&
+                  'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+              )}
+            >
+              {isPositive && <TrendingUp className="h-3.5 w-3.5" />}
+              {isNegative && <TrendingDown className="h-3.5 w-3.5" />}
+              {!isPositive && !isNegative && <Minus className="h-3.5 w-3.5" />}
+              <span>
+                {formatSignedBRL(diffValue)} ({formatPercent(diffPercent, true)})
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
-        {isAnnual && annual.commissioned.isEstimate && (
+        {compareEnabled && isAnnual && annual.commissioned.isEstimate && (
           <p className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
             Projeção anual estimada (13º/férias do comissionado sem valor exato informado).
           </p>

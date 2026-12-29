@@ -31,6 +31,8 @@ interface BenefitsConfigCardProps {
   commissioned: CommissionedConfig;
   clt: CltBenefitsConfig;
   fgtsMonthly: number;
+  compareEnabled: boolean;
+  onToggleCompare: () => void;
   onCommissionedChange: (patch: Partial<CommissionedConfig>) => void;
   onCltChange: (patch: Partial<CltBenefitsConfig>) => void;
 }
@@ -128,6 +130,8 @@ export function BenefitsConfigCard({
   commissioned,
   clt,
   fgtsMonthly,
+  compareEnabled,
+  onToggleCompare,
   onCommissionedChange,
   onCltChange,
 }: BenefitsConfigCardProps) {
@@ -438,7 +442,29 @@ export function BenefitsConfigCard({
         </CardContent>
       </Card>
 
-      {/* Cargo comissionado de referência */}
+      {/* Cargo comissionado de referência (opcional) */}
+      {!compareEnabled ? (
+        <button
+          type="button"
+          onClick={onToggleCompare}
+          className="flex w-full items-center justify-between rounded-2xl border border-dashed border-slate-300 bg-white/70 px-4 py-3 text-left transition-colors hover:border-slate-400 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-slate-600 dark:hover:bg-slate-900"
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+              <Building2 className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                Comparar com cargo comissionado
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Opcional — ative para definir sua base atual e ver o ponto de empate.
+              </div>
+            </div>
+          </div>
+          <Plus className="h-4 w-4 shrink-0 text-slate-400" />
+        </button>
+      ) : (
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -686,6 +712,7 @@ export function BenefitsConfigCard({
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }

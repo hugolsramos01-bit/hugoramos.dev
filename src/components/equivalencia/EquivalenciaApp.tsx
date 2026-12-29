@@ -35,7 +35,7 @@ import { PayslipCard } from './PayslipCard';
 import { SalarySliderCard } from './SalarySliderCard';
 import { ScenarioTableCard } from './ScenarioTableCard';
 
-const STORAGE_KEY = 'equivalencia-clt-2026-state-v2';
+const STORAGE_KEY = 'equivalencia-clt-2026-state-v3';
 const THEME_STORAGE_KEY = 'equivalencia-theme-v1';
 
 export function EquivalenciaApp() {
@@ -73,6 +73,7 @@ export function EquivalenciaApp() {
             ...DEFAULT_STATE,
             ...parsed,
             comparisonBasis: parsed.comparisonBasis ?? 'total',
+            compareEnabled: parsed.compareEnabled ?? false,
             commissioned: {
               ...DEFAULT_STATE.commissioned,
               ...(parsed.commissioned ?? {}),
@@ -216,6 +217,10 @@ export function EquivalenciaApp() {
     URL.revokeObjectURL(url);
   };
 
+  const handleToggleCompare = () => {
+    setState((prev) => ({ ...prev, compareEnabled: !prev.compareEnabled }));
+  };
+
   const handleSimulateTarget = (netValue: number, grossValue: number) => {
     setState((prev) => ({
       ...prev,
@@ -299,7 +304,7 @@ export function EquivalenciaApp() {
             <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
               <div className="flex items-center gap-2">
                 <span className="text-slate-500 dark:text-slate-400">
-                  Equivalência ({state.periodView === 'annual' ? 'anual' : 'mensal'}):
+                  {state.compareEnabled ? 'Equivalência' : 'Pacote total'} ({state.periodView === 'annual' ? 'anual' : 'mensal'}):
                 </span>
                 <strong className="font-mono text-sm font-semibold text-slate-950 tabular-nums dark:text-white">
                   {formatBRL(
@@ -308,29 +313,31 @@ export function EquivalenciaApp() {
                       : monthly.clt.equivalenciaTotal,
                   )}
                 </strong>
-                <span
-                  className={
-                    (state.periodView === 'annual'
-                      ? annual.winner
-                      : monthly.winner) === 'clt'
-                      ? 'rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 tabular-nums dark:bg-emerald-950/70 dark:text-emerald-300'
-                      : 'rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 tabular-nums dark:bg-rose-950/70 dark:text-rose-300'
-                  }
-                >
-                  {formatSignedBRL(
-                    state.periodView === 'annual'
-                      ? annual.diffAnnual
-                      : monthly.diffTotal,
-                  )}{' '}
-                  (
-                  {formatPercent(
-                    state.periodView === 'annual'
-                      ? annual.diffAnnualPercent
-                      : monthly.diffTotalPercent,
-                    true,
-                  )}
-                  )
-                </span>
+                {state.compareEnabled && (
+                  <span
+                    className={
+                      (state.periodView === 'annual'
+                        ? annual.winner
+                        : monthly.winner) === 'clt'
+                        ? 'rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 tabular-nums dark:bg-emerald-950/70 dark:text-emerald-300'
+                        : 'rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 tabular-nums dark:bg-rose-950/70 dark:text-rose-300'
+                    }
+                  >
+                    {formatSignedBRL(
+                      state.periodView === 'annual'
+                        ? annual.diffAnnual
+                        : monthly.diffTotal,
+                    )}{' '}
+                    (
+                    {formatPercent(
+                      state.periodView === 'annual'
+                        ? annual.diffAnnualPercent
+                        : monthly.diffTotalPercent,
+                      true,
+                    )}
+                    )
+                  </span>
+                )}
               </div>
               <div className="hidden items-center gap-3 text-slate-500 sm:flex dark:text-slate-400">
                 <span>
@@ -339,12 +346,14 @@ export function EquivalenciaApp() {
                     {formatBRL(monthly.payslip.netSalary)}
                   </strong>
                 </span>
-                <span>
-                  Empate:{' '}
-                  <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
-                    {formatBRL(breakEven.netNeededTotal)}
-                  </strong>
-                </span>
+                {state.compareEnabled && (
+                  <span>
+                    Empate:{' '}
+                    <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
+                      {formatBRL(breakEven.netNeededTotal)}
+                    </strong>
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -360,10 +369,12 @@ export function EquivalenciaApp() {
                 value={state.salaryValue}
                 correspondingOtherValue={correspondingOtherValue}
                 breakEvenValueInCurrentMode={breakEvenInCurrentMode}
+                compareEnabled={state.compareEnabled}
                 onModeChange={handleModeChange}
                 onValueChange={(salaryValue) =>
                   setState((prev) => ({ ...prev, salaryValue }))
                 }
+                onToggleCompare={handleToggleCompare}
               />
 
               {/* Resultado principal visível logo abaixo do slider no mobile */}
@@ -371,6 +382,7 @@ export function EquivalenciaApp() {
                 <EquivalenceHeroCard
                   periodView={state.periodView}
                   comparisonBasis={state.comparisonBasis}
+                  compareEnabled={state.compareEnabled}
                   monthly={monthly}
                   annual={annual}
                   copied={copied}
@@ -391,6 +403,8 @@ export function EquivalenciaApp() {
                 commissioned={state.commissioned}
                 clt={state.clt}
                 fgtsMonthly={monthly.payslip.fgtsMonthly}
+                compareEnabled={state.compareEnabled}
+                onToggleCompare={handleToggleCompare}
                 onCommissionedChange={handleCommissionedChange}
                 onCltChange={handleCltChange}
               />
@@ -402,6 +416,7 @@ export function EquivalenciaApp() {
                 <EquivalenceHeroCard
                   periodView={state.periodView}
                   comparisonBasis={state.comparisonBasis}
+                  compareEnabled={state.compareEnabled}
                   monthly={monthly}
                   annual={annual}
                   copied={copied}
@@ -418,12 +433,14 @@ export function EquivalenciaApp() {
                 />
               </div>
 
-              <BreakEvenCard
-                breakEven={breakEven}
-                targetPlus10={targetPlus10}
-                targetPlus20={targetPlus20}
-                onSimulateTarget={handleSimulateTarget}
-              />
+              {state.compareEnabled && (
+                <BreakEvenCard
+                  breakEven={breakEven}
+                  targetPlus10={targetPlus10}
+                  targetPlus20={targetPlus20}
+                  onSimulateTarget={handleSimulateTarget}
+                />
+              )}
 
               <PayslipCard monthly={monthly} />
             </div>
@@ -435,6 +452,7 @@ export function EquivalenciaApp() {
               state={state}
               monthly={monthly}
               breakEven={breakEven}
+              compareEnabled={state.compareEnabled}
               isDark={theme === 'dark'}
             />
 
@@ -442,6 +460,7 @@ export function EquivalenciaApp() {
               rows={scenarioRows}
               selectedNet={monthly.payslip.netSalary}
               breakEvenNet={breakEven.netNeededTotal}
+              compareEnabled={state.compareEnabled}
               onSelectScenario={handleSelectScenario}
             />
 

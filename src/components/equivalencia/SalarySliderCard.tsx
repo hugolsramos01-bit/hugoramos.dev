@@ -14,8 +14,10 @@ interface SalarySliderCardProps {
   value: number;
   correspondingOtherValue: number;
   breakEvenValueInCurrentMode: number;
+  compareEnabled: boolean;
   onModeChange: (mode: SalaryMode) => void;
   onValueChange: (value: number) => void;
+  onToggleCompare: () => void;
 }
 
 export function SalarySliderCard({
@@ -23,8 +25,10 @@ export function SalarySliderCard({
   value,
   correspondingOtherValue,
   breakEvenValueInCurrentMode,
+  compareEnabled,
   onModeChange,
   onValueChange,
+  onToggleCompare,
 }: SalarySliderCardProps) {
   const [isDragging, setIsDragging] = React.useState(false);
   const [inputText, setInputText] = React.useState(() => String(Math.round(value)));
@@ -176,8 +180,9 @@ export function SalarySliderCard({
             </div>
           )}
 
-          {/* Marcador do ponto de equilíbrio */}
-          {breakEvenValueInCurrentMode >= SLIDER_BOUNDS.min &&
+          {/* Marcador do ponto de equilíbrio (somente quando comparando) */}
+          {compareEnabled &&
+            breakEvenValueInCurrentMode >= SLIDER_BOUNDS.min &&
             breakEvenValueInCurrentMode <= SLIDER_BOUNDS.max && (
               <button
                 type="button"
@@ -205,19 +210,21 @@ export function SalarySliderCard({
 
           <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
             <span>{formatBRLCompact(SLIDER_BOUNDS.min)}</span>
-            <button
-              type="button"
-              onClick={() => onValueChange(breakEvenValueInCurrentMode)}
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-            >
-              <Target className="h-3 w-3" />
-              Empate: {formatBRLCompact(breakEvenValueInCurrentMode)}
-            </button>
+            {compareEnabled && (
+              <button
+                type="button"
+                onClick={() => onValueChange(breakEvenValueInCurrentMode)}
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+              >
+                <Target className="h-3 w-3" />
+                Empate: {formatBRLCompact(breakEvenValueInCurrentMode)}
+              </button>
+            )}
             <span>{formatBRLCompact(SLIDER_BOUNDS.max)}</span>
           </div>
         </div>
 
-        {/* Atalhos rápidos */}
+        {/* Atalhos rápidos + toggle opcional de comparação */}
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
             Atalhos:
@@ -240,6 +247,18 @@ export function SalarySliderCard({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={onToggleCompare}
+            className={cn(
+              'rounded-lg border px-2.5 py-1 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400',
+              compareEnabled
+                ? 'border-emerald-600 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/70 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : 'border-dashed border-slate-300 bg-transparent text-slate-600 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800/40',
+            )}
+          >
+            {compareEnabled ? 'Comparando com comissionado ×' : '+ Comparar com comissionado'}
+          </button>
         </div>
       </CardContent>
     </Card>

@@ -50,6 +50,7 @@ export interface SimulatorState {
   salaryValue: number; // Líquido ou bruto dependendo de salaryMode
   periodView: PeriodView;
   comparisonBasis: ComparisonBasis;
+  compareEnabled: boolean;
   commissioned: CommissionedConfig;
   clt: CltBenefitsConfig;
 }
@@ -207,6 +208,7 @@ export const DEFAULT_STATE: SimulatorState = {
   salaryValue: 5350,
   periodView: 'monthly',
   comparisonBasis: 'total',
+  compareEnabled: false,
   commissioned: {
     salaryMode: 'gross',
     grossSalary: 6753,

@@ -7,6 +7,7 @@ interface ScenarioTableCardProps {
   rows: ScenarioRow[];
   selectedNet: number;
   breakEvenNet: number;
+  compareEnabled: boolean;
   onSelectScenario: (netValue: number) => void;
 }
 
@@ -14,6 +15,7 @@ export function ScenarioTableCard({
   rows,
   selectedNet,
   breakEvenNet,
+  compareEnabled,
   onSelectScenario,
 }: ScenarioTableCardProps) {
   let closestRowNet = rows[0]?.targetNet ?? 0;
@@ -49,14 +51,18 @@ export function ScenarioTableCard({
                 <th className="px-3 py-2.5 text-right">IRRF</th>
                 <th className="px-3 py-2.5 text-right">Benefícios</th>
                 <th className="px-3 py-2.5 text-right">FGTS</th>
-                <th className="px-3 py-2.5 text-right">Equivalente</th>
-                <th className="px-3 py-2.5 text-right">Diferença</th>
-                <th className="py-2.5 pl-3 pr-5 text-right">%</th>
+                <th className="py-2.5 pl-3 pr-5 text-right">Pacote total</th>
+                {compareEnabled && (
+                  <>
+                    <th className="px-3 py-2.5 text-right">Diferença</th>
+                    <th className="py-2.5 pl-3 pr-5 text-right">%</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800/70">
               {rows.map((row) => {
-                const isBreakEven = row.targetNet === closestRowNet;
+                const isBreakEven = compareEnabled && row.targetNet === closestRowNet;
                 const isSelected = Math.abs(row.targetNet - selectedNet) < 25;
                 const isPositive = row.diffMonthly > 0.01;
                 const isNegative = row.diffMonthly < -0.01;
@@ -110,27 +116,31 @@ export function ScenarioTableCard({
                     <td className="px-3 py-2.5 text-right text-blue-700 dark:text-blue-400">
                       {formatBRL(row.fgts)}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-semibold text-slate-900 dark:text-slate-100">
+                    <td className="py-2.5 pl-3 pr-5 text-right font-semibold text-slate-900 dark:text-slate-100">
                       {formatBRL(row.equivalentTotal)}
                     </td>
-                    <td
-                      className={cn(
-                        'px-3 py-2.5 text-right font-medium',
-                        isPositive && 'text-emerald-700 dark:text-emerald-400',
-                        isNegative && 'text-rose-600 dark:text-rose-400',
-                      )}
-                    >
-                      {formatSignedBRL(row.diffMonthly)}
-                    </td>
-                    <td
-                      className={cn(
-                        'py-2.5 pl-3 pr-5 text-right font-medium',
-                        isPositive && 'text-emerald-700 dark:text-emerald-400',
-                        isNegative && 'text-rose-600 dark:text-rose-400',
-                      )}
-                    >
-                      {formatPercent(row.diffPercent, true)}
-                    </td>
+                    {compareEnabled && (
+                      <>
+                        <td
+                          className={cn(
+                            'px-3 py-2.5 text-right font-medium',
+                            isPositive && 'text-emerald-700 dark:text-emerald-400',
+                            isNegative && 'text-rose-600 dark:text-rose-400',
+                          )}
+                        >
+                          {formatSignedBRL(row.diffMonthly)}
+                        </td>
+                        <td
+                          className={cn(
+                            'py-2.5 pl-3 pr-5 text-right font-medium',
+                            isPositive && 'text-emerald-700 dark:text-emerald-400',
+                            isNegative && 'text-rose-600 dark:text-rose-400',
+                          )}
+                        >
+                          {formatPercent(row.diffPercent, true)}
+                        </td>
+                      </>
+                    )}
                   </tr>
                 );
               })}

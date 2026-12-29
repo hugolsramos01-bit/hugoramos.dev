@@ -25,6 +25,7 @@ interface ChartsSectionProps {
   state: SimulatorState;
   monthly: MonthlyEquivalentResult;
   breakEven: BreakEvenResult;
+  compareEnabled: boolean;
   isDark: boolean;
 }
 
@@ -42,6 +43,7 @@ export function ChartsSection({
   state,
   monthly,
   breakEven,
+  compareEnabled,
   isDark,
 }: ChartsSectionProps) {
   const [mounted, setMounted] = React.useState(false);
@@ -56,7 +58,7 @@ export function ChartsSection({
 
   const commTotal = monthly.commissioned.equivalenciaTotal;
   const cltTotal = monthly.clt.equivalenciaTotal;
-  const maxBar = Math.max(commTotal, cltTotal, 1000) * 1.12;
+  const maxBar = Math.max(compareEnabled ? commTotal : 0, cltTotal, 1000) * 1.12;
 
   const otherClt =
     monthly.benefits.cashBenefits +
@@ -65,31 +67,35 @@ export function ChartsSection({
     monthly.benefits.transportAllowance +
     monthly.benefits.educationAllowance;
 
-  const comparisonData = [
-    {
-      name: 'Comissionado',
-      liquido: monthly.commissioned.netSalary,
-      va: monthly.commissioned.mealAllowance,
-      saude: monthly.commissioned.healthAllowance,
-      fgts: 0,
-      outros: monthly.commissioned.otherBenefits,
-      total: commTotal,
-    },
-    {
-      name: 'TI CLT',
-      liquido: Math.max(
-        0,
-        monthly.payslip.netSalary -
-          monthly.benefits.otherDiscountsPending -
-          monthly.benefits.medicalCopay,
-      ),
-      va: monthly.benefits.mealAllowance,
-      saude: monthly.benefits.healthAllowance,
-      fgts: monthly.benefits.fgts,
-      outros: otherClt,
-      total: cltTotal,
-    },
-  ];
+  const cltRow = {
+    name: 'TI CLT',
+    liquido: Math.max(
+      0,
+      monthly.payslip.netSalary -
+        monthly.benefits.otherDiscountsPending -
+        monthly.benefits.medicalCopay,
+    ),
+    va: monthly.benefits.mealAllowance,
+    saude: monthly.benefits.healthAllowance,
+    fgts: monthly.benefits.fgts,
+    outros: otherClt,
+    total: cltTotal,
+  };
+
+  const comparisonData = compareEnabled
+    ? [
+        {
+          name: 'Comissionado',
+          liquido: monthly.commissioned.netSalary,
+          va: monthly.commissioned.mealAllowance,
+          saude: monthly.commissioned.healthAllowance,
+          fgts: 0,
+          outros: monthly.commissioned.otherBenefits,
+          total: commTotal,
+        },
+        cltRow,
+      ]
+    : [cltRow];
 
   const evolutionData = React.useMemo(() => {
     const points: Array<{ net: number; equivalencia: number; comissionado: number }> = [];
@@ -199,12 +205,21 @@ export function ChartsSection({
             )}
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800/80">
-            <span className="text-slate-500 dark:text-slate-400">
-              Comissionado:{' '}
-              <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
-                {formatBRL(commTotal)}
-              </strong>
-            </span>
+            {compareEnabled ? (
+              <span className="text-slate-500 dark:text-slate-400">
+                Comissionado:{' '}
+                <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
+                  {formatBRL(commTotal)}
+                </strong>
+              </span>
+            ) : (
+              <span className="text-slate-500 dark:text-slate-400">
+                Líquido na conta:{' '}
+                <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
+                  {formatBRL(monthly.payslip.netSalary)}
+                </strong>
+              </span>
+            )}
             <span className="text-slate-500 dark:text-slate-400">
               TI CLT:{' '}
               <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
@@ -225,14 +240,18 @@ export function ChartsSection({
                 <span className="h-0.5 w-3 rounded bg-emerald-600" />
                 TI
               </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-0.5 w-3 border-t border-dashed border-slate-500" />
-                Atual
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                Empate
-              </span>
+              {compareEnabled && (
+                <>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-0.5 w-3 border-t border-dashed border-slate-500" />
+                    Atual
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    Empate
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -275,11 +294,13 @@ export function ChartsSection({
                       fontSize: '12px',
                     }}
                   />
-                  <ReferenceLine
-                    y={commTotal}
-                    stroke={COLORS.comm}
-                    strokeDasharray="4 4"
-                  />
+                  {compareEnabled && (
+                    <ReferenceLine
+                      y={commTotal}
+                      stroke={COLORS.comm}
+                      strokeDasharray="4 4"
+                    />
+                  )}
                   <Line
                     type="monotone"
                     dataKey="equivalencia"
@@ -299,7 +320,8 @@ export function ChartsSection({
                         strokeWidth={2}
                       />
                     )}
-                  {breakEven.netNeededTotal >= 3000 &&
+                  {compareEnabled &&
+                    breakEven.netNeededTotal >= 3000 &&
                     breakEven.netNeededTotal <= 12000 && (
                       <ReferenceDot
                         x={breakEven.netNeededTotal}
@@ -315,13 +337,22 @@ export function ChartsSection({
             )}
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800/80">
-            <span className="text-slate-500 dark:text-slate-400">
-              Empate:{' '}
-              <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
-                {formatBRL(breakEven.netNeededTotal)}
-              </strong>{' '}
-              líq.
-            </span>
+            {compareEnabled ? (
+              <span className="text-slate-500 dark:text-slate-400">
+                Empate:{' '}
+                <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
+                  {formatBRL(breakEven.netNeededTotal)}
+                </strong>{' '}
+                líq.
+              </span>
+            ) : (
+              <span className="text-slate-500 dark:text-slate-400">
+                Pacote total:{' '}
+                <strong className="font-mono text-emerald-700 tabular-nums dark:text-emerald-400">
+                  {formatBRL(cltTotal)}
+                </strong>
+              </span>
+            )}
             <span className="text-slate-500 dark:text-slate-400">
               Selecionado:{' '}
               <strong className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
