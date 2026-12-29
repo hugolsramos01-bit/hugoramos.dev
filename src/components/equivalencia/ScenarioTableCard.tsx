@@ -1,3 +1,4 @@
+import { netToGross } from '../../lib/equivalencia/engine';
 import { formatBRL, formatPercent, formatSignedBRL } from '../../lib/equivalencia/format';
 import type { ScenarioRow } from '../../lib/equivalencia/types';
 import { cn } from '../../lib/equivalencia/utils';
@@ -35,7 +36,9 @@ export function ScenarioTableCard({
           <div>
             <CardTitle>Tabela de cenários salariais</CardTitle>
             <CardDescription>
-              Clique em uma linha para simular.
+              {compareEnabled
+                ? 'Faixas CLT comparadas ao comissionado selecionado • clique em uma linha para simular.'
+                : 'Faixas CLT de R$ 4.000 a R$ 10.000 líquidos • clique em uma linha para simular.'}
             </CardDescription>
           </div>
         </div>
@@ -52,6 +55,9 @@ export function ScenarioTableCard({
                 <th className="px-3 py-2.5 text-right">Benefícios</th>
                 <th className="px-3 py-2.5 text-right">FGTS</th>
                 <th className="py-2.5 pl-3 pr-5 text-right">Pacote total</th>
+                {!compareEnabled && (
+                  <th className="py-2.5 pl-3 pr-5 text-right">Equiv. comiss. (bruto)</th>
+                )}
                 {compareEnabled && (
                   <>
                     <th className="px-3 py-2.5 text-right">Diferença</th>
@@ -119,6 +125,11 @@ export function ScenarioTableCard({
                     <td className="py-2.5 pl-3 pr-5 text-right font-semibold text-slate-900 dark:text-slate-100">
                       {formatBRL(row.equivalentTotal)}
                     </td>
+                    {!compareEnabled && (
+                      <td className="py-2.5 pl-3 pr-5 text-right font-medium text-emerald-700 dark:text-emerald-400">
+                        {formatBRL(netToGross(row.equivalentTotal))}
+                      </td>
+                    )}
                     {compareEnabled && (
                       <>
                         <td

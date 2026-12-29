@@ -204,22 +204,19 @@ export function PayslipCard({
                 </tr>
               )}
 
-              <tr>
-                <td className="py-2 pr-2 font-sans text-blue-700 dark:text-blue-400">
-                  (+) FGTS (8% empregador)
-                </td>
-                <td className="px-2 py-2 text-right font-medium text-blue-700 dark:text-blue-400">
-                  +{formatBRL(comparisonBasis === 'total' ? cltFgtsIncluded : payslip.fgtsMonthly)}
-                  {comparisonBasis !== 'total' && (
-                    <span className="ml-1 font-sans text-[10px] text-slate-400">
-                      (fora)
-                    </span>
-                  )}
-                </td>
-                <td className="py-2 pl-2 text-right text-slate-400">
-                  {formatBRL(0)}
-                </td>
-              </tr>
+              {comparisonBasis === 'total' && (
+                <tr>
+                  <td className="py-2 pr-2 font-sans text-blue-700 dark:text-blue-400">
+                    (+) FGTS (8% empregador)
+                  </td>
+                  <td className="px-2 py-2 text-right font-medium text-blue-700 dark:text-blue-400">
+                    +{formatBRL(cltFgtsIncluded)}
+                  </td>
+                  <td className="py-2 pl-2 text-right text-slate-400">
+                    {formatBRL(0)}
+                  </td>
+                </tr>
+              )}
 
               <tr className="border-t-2 border-slate-200 bg-emerald-50/40 dark:border-slate-700 dark:bg-emerald-950/20">
                 <td className="py-2.5 pr-2 font-sans font-semibold text-slate-950 dark:text-white">

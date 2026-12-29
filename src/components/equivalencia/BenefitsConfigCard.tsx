@@ -132,7 +132,7 @@ export function BenefitsConfigCard({
           <div>
             <CardTitle>O que o contrato paga</CardTitle>
             <CardDescription>
-              CCT TI-PE 2026/2027 • valores editáveis.
+              CLT de T.I — CCT TI-PE 2026/2027
             </CardDescription>
           </div>
         </CardHeader>
@@ -193,7 +193,7 @@ export function BenefitsConfigCard({
               aria-expanded={advancedOpen}
               className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
             >
-              <span>Configurações avançadas</span>
+              <span>Outros benefícios</span>
               <ChevronDown
                 className={cn(
                   'h-4 w-4 transition-transform duration-200',

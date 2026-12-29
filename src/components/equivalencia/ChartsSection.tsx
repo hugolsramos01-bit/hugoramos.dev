@@ -175,6 +175,11 @@ export function ChartsSection({
                     tickLine={false}
                   />
                   <Tooltip
+                    cursor={{
+                      fill: isDark
+                        ? 'rgba(148, 163, 184, 0.08)'
+                        : 'rgba(15, 23, 42, 0.04)',
+                    }}
                     formatter={(val, name) => [
                       formatBRL(Number(val)),
                       name === 'liquido'
@@ -192,7 +197,13 @@ export function ChartsSection({
                       borderColor: isDark ? '#334155' : '#e2e8f0',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                      color: isDark ? '#f1f5f9' : '#0f172a',
+                      boxShadow: '0 8px 20px rgba(0,0,0,0.2)',
+                    }}
+                    labelStyle={{
+                      color: isDark ? '#f8fafc' : '#0f172a',
+                      fontWeight: 600,
+                      marginBottom: '4px',
                     }}
                   />
                   <Bar dataKey="liquido" stackId="a" fill={netColor} radius={[4, 0, 0, 4]} />
